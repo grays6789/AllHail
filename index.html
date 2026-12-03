@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AllHail Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE everyday product: a finished ride app you could download today
+   IDEA an airport departures board for rides: every option ranked in one list, the winner lit in mint
+   PICTURE the live city map with your route, then the ranked list with price bars drawn to true scale
+   COLOUR white and black with one mint field for the best pick and savings; night is black with mint ink; ads keep their own colours
+   TYPE Space Grotesk 700 for prices and titles, Inter for everything else
+   LAYOUT phone: full-screen app with bottom tabs; wider screens: the phone centred on a mint field with the founder panel beside it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0d);--ink:light-dark(#0c0c0d,#f3f3f1);--sub:light-dark(#5b5b60,#a6a6ac);--line:light-dark(#e5e5e1,#2a2a2e);--card:light-dark(#f4f4f1,#17171a);--card2:light-dark(#e8e8e4,#26262b);--mint:#b8f5d0;--mintInk:#06311a;--mintSub:#2c6243;--good:light-dark(#0a7440,#b8f5d0);--warn:light-dark(#b3261e,#ff9d92);--onwarn:light-dark(#ffffff,#200b08);--focus:light-dark(#0c0c0d,#b8f5d0);--land:light-dark(#eeeeea,#151518);--road:light-dark(#ffffff,#2b2b30);--road2:light-dark(#d8d8d2,#37373d);--water:light-dark(#cde1f2,#10243a);--park:light-dark(#d5edd9,#14281a);--route:light-dark(#0c0c0d,#b8f5d0);--stage:light-dark(#b8f5d0,#060608);--frame:light-dark(#0c0c0d,#2d2d33);--scrim:rgba(0,0,0,.45);--pink:#ff3d7f;--st:0px;--sb:0px;--disp:"Space Grotesk",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+h1{font:700 32px/1.05 var(--disp);letter-spacing:-.02em;text-wrap:balance}
+h2{font:700 22px/1.15 var(--disp);letter-spacing:-.01em}
+h3{font:700 22px/1.15 var(--disp)}
+h4{font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--sub);margin:22px 0 8px}
+.sub{color:var(--sub);font-size:14px}
+.sub.lg{font-size:16px}
+.fine{color:var(--sub);font-size:13px;margin:14px 0}
+.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.good{color:var(--good)}
+.mt{margin-top:16px}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.pad{padding:0 20px}
+#stage{height:100%;display:flex;justify-content:center;align-items:center;gap:28px}
+#phone{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+.sbar,.homebar{display:none}
+#side{display:none}
+@media (min-width:700px){:root{--st:44px;--sb:16px}body{background:var(--stage)}#phone{width:390px;height:min(844px,calc(100% - 40px));border-radius:48px;border:10px solid var(--frame);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}.sbar{display:flex;position:absolute;top:0;left:0;right:0;height:44px;z-index:40;align-items:center;justify-content:space-between;padding:0 26px 0 32px;font:600 15px/1 Inter,system-ui,sans-serif;pointer-events:none;color:var(--ink)}.homebar{display:block;position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:40;pointer-events:none}}
+@media (min-width:1100px){#side{display:block;width:340px;max-height:calc(100% - 40px);overflow-y:auto;color:var(--ink)}}
+.sbi{display:flex;gap:6px;align-items:center}
+.sbi svg{fill:currentColor}
+.scr{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.top{flex:none;display:flex;align-items:center;gap:6px;min-height:56px;padding:calc(var(--st) + env(safe-area-inset-top,0px) + 6px) 12px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top .ttl{flex:1;font:700 20px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top.big{padding:calc(var(--st) + env(safe-area-inset-top,0px) + 14px) 20px 10px;border-bottom:0}
+.top.col{flex-direction:column;align-items:stretch;gap:8px}
+.rowx{display:flex;align-items:center;gap:6px}
+.rowx h4{flex:1}
+.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.scr>.body:last-child{padding-bottom:calc(16px + var(--sb) + env(safe-area-inset-bottom,0px))}
+.cta{flex:none;padding:12px 20px calc(14px + var(--sb) + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:12px;flex:none;color:var(--ink)}
+.iconbtn:active{background:var(--card)}
+.iconbtn:disabled{opacity:.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;text-align:center}
+.btn.mint{background:var(--mint);color:var(--mintInk)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.danger{background:var(--warn);color:var(--onwarn)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.55}
+.btn:active:not(:disabled){transform:scale(.99)}
+.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;font-weight:600;font-size:15px}
+.link.sm{font-size:14px}
+.lab{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.inp{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;color:var(--ink)}
+.inp:focus{border-color:var(--ink);outline:none}
+.mono{width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px/1 var(--disp);letter-spacing:-.02em;flex:none}
+.mono.sm{width:36px;height:36px;border-radius:10px;font-size:13px}
+.lg-b{fill:var(--ink)}
+.lg-m{fill:var(--mint)}
+.lg-w{fill:var(--bg)}
+.brand{display:inline-flex;align-items:center;gap:8px;font:700 20px/1 var(--disp);letter-spacing:-.02em}
+.brand.sm{font-size:18px}
+.brand.inv .lg-b{fill:#f3f3f1}
+.brand.inv .lg-w{fill:#0c0c0d}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.chip[aria-pressed=true],.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips .chip{scroll-snap-align:start}
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;background:var(--card2);color:var(--ink);white-space:nowrap}
+.tag.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.tag.mint{background:var(--mint);color:var(--mintInk)}
+.tag.dark{background:var(--ink);color:var(--bg)}
+.tag.surge{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.list{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 0;color:var(--ink)}
+.li.static{cursor:default}
+.icw{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.lt{display:flex;flex-direction:column;min-width:0;flex:1}
+.lt .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt .s{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt .s.good{color:var(--good)}
+.li .r{flex:none;margin-left:auto;font-size:14px;color:var(--sub);white-space:nowrap;display:flex;align-items:center}
+.li .r2{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:14px;white-space:nowrap}
+.li .r2 .good{font-size:13px}
+.empty{display:grid;justify-items:start;gap:8px;padding:24px 20px;color:var(--sub)}
+.empty b{color:var(--ink);font-size:17px}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--sub);background:var(--card);border-radius:12px;padding:10px 12px;margin:10px 0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:12px;padding:3px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px;color:var(--sub);padding:0 8px}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.seg.sm{background:var(--card2)}
+.seg.sm button{min-height:44px;font-size:14px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;border:0;background:none;text-align:left;padding:0;font-weight:500;color:var(--ink)}
+.sw>span{flex:1}
+.sw i{width:50px;height:30px;border-radius:15px;background:var(--card2);position:relative;flex:none;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--ink)}
+.sw[aria-checked=true] i::after{transform:translateX(20px)}
+.group{background:var(--card);border-radius:16px;padding:0 16px}
+.group>*+*{border-top:1px solid var(--line)}
+.rowbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;background:none;padding:0;text-align:left;font-weight:500;color:var(--ink)}
+.rowbtn>span:not(.r){flex:1}
+.rowbtn .r{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--sub);font-size:14px;white-space:nowrap}
+.rowbtn.nob{justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;cursor:default}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding:4px 4px calc(4px + var(--sb) + env(safe-area-inset-bottom,0px))}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:13px;font-weight:500;color:var(--sub)}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:700}
+.tabs button[aria-current=page] .ic{stroke-width:2.3}
+.map{position:relative;background:var(--land);overflow:hidden;flex:none}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map-home{flex:0 0 46%}
+.map-res{flex:0 0 118px}
+.map-trk{flex:0 0 46%}
+.mapbar{position:absolute;left:0;right:0;top:calc(var(--st) + env(safe-area-inset-top,0px) + 10px);display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none}
+.mapbar>*{pointer-events:auto}
+.chip-lg{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.chip-lg.static{pointer-events:none}
+.avatar{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:700 15px/1 var(--disp);display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.18);flex:none}
+.avatar.lg{width:56px;height:56px;font-size:20px;box-shadow:none}
+.m-land{fill:var(--land)}
+.m-park{fill:var(--park)}
+.m-water{fill:var(--water)}
+.m-road{fill:none;stroke:var(--road);stroke-linecap:round}
+.m-road2{fill:none;stroke:var(--road2);stroke-linecap:round}
+.m-under{fill:none;stroke:var(--bg);stroke-linejoin:round;stroke-linecap:round}
+.m-route{fill:none;stroke:var(--route);stroke-linejoin:round;stroke-linecap:round}
+.m-leg{fill:none;stroke:var(--sub);stroke-linecap:round}
+.m-pinA{fill:var(--ink)}
+.m-pinO{fill:var(--bg)}
+.m-pinB{fill:var(--mint);stroke:var(--ink)}
+.m-car{fill:var(--ink);stroke:var(--bg)}
+.m-carw{fill:var(--mint)}
+.m-car2{fill:var(--sub);stroke:var(--bg)}
+.m-lbl{fill:var(--ink);stroke:var(--bg);paint-order:stroke;font-weight:700;font-family:Inter,system-ui,sans-serif}
+.panel{margin-top:-22px;position:relative;z-index:2;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 16px 20px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.where{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--card);padding:0 12px 0 16px;font-size:18px;font-weight:600;text-align:left;color:var(--ink)}
+.where .now{margin-left:auto;font-size:14px;background:var(--bg);padding:8px 12px;border-radius:999px;display:inline-flex;gap:4px;align-items:center}
+.quick{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.linkline{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:var(--mint);color:var(--mintInk);padding:8px 14px;font-size:14px;font-weight:600;text-align:left}
+.linkline span{flex:1}
+.fields{display:grid;gap:8px;padding:0 4px 4px}
+.fld{display:flex;align-items:center;gap:12px;min-height:54px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;width:100%;text-align:left;margin:0;color:var(--ink)}
+.fld.on,.fld:focus-within{border-color:var(--ink)}
+.fld .r{font-size:14px;font-weight:600;color:var(--sub)}
+.fld input{flex:1;border:0;background:none;min-height:50px;padding:0;font-size:16px;color:var(--ink)}
+.fld input:focus{outline:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--ink)}
+.sq{width:11px;height:11px;background:var(--mint);border:2px solid var(--ink);flex:none}
+.route{flex:1;display:grid;gap:5px;border:0;background:var(--card);border-radius:14px;padding:8px 12px;text-align:left;min-height:54px;color:var(--ink)}
+.route .r1,.route .r2{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-width:0}
+.route .r1 span,.route .r2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resbar{flex:none;display:grid;gap:8px;padding:10px 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.bal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;color:var(--sub);font-weight:600;margin:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--card2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);border:4px solid var(--mint);margin-top:-10px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--card2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--mint)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px 0;font-size:13px;color:var(--sub)}
+.upd{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font-weight:600;font-size:13px;min-height:44px;padding:0 4px;white-space:nowrap;flex:none}
+.hid{margin:0 16px 4px;font-size:13px;color:var(--sub)}
+.hero{display:grid;gap:10px;width:calc(100% - 32px);margin:6px 16px 6px;border:0;border-radius:20px;background:var(--mint);color:var(--mintInk);padding:16px;text-align:left}
+.hero .hrow{display:flex;flex-wrap:wrap;gap:6px}
+.hero .tag{background:rgba(6,49,26,.1);color:var(--mintInk)}
+.hero .tag.dark{background:var(--mintInk);color:var(--mint)}
+.hero .tag.live::before{background:var(--mintInk)}
+.hero .tag.surge{background:rgba(179,38,30,.14);color:#8f1f18}
+.hero .hmain{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center}
+.hero .mono{background:var(--mintInk);color:var(--mint)}
+.hero .lt .s{color:var(--mintSub)}
+.hero .big{font:700 30px/1 var(--disp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .hline{font-size:14px;font-weight:500}
+.hero .hsave{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-top:1px solid rgba(6,49,26,.18);padding-top:10px}
+.opt{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 16px;text-align:left;color:var(--ink)}
+.opt:active{background:var(--card)}
+.opt .mid{display:flex;flex-direction:column;gap:3px;min-width:0}
+.opt .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .ln{font-size:13px;color:var(--sub)}
+.opt .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.opt .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.price{flex:none;font:700 20px/1.1 var(--disp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.price.xl{font-size:34px}
+.bar{display:block;height:5px;border-radius:3px;background:var(--card2);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.adwrap{padding:2px 16px}
+.nudge{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:12px 16px;border:1.5px dashed var(--sub);border-radius:16px;background:none;padding:14px;text-align:left;color:var(--ink)}
+.nudge>span{flex:1;display:flex;flex-direction:column;font-size:14px}
+.nudge>span span{color:var(--sub)}
+.ad{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;width:100%;border:0;border-radius:18px;background:var(--abg);color:var(--afg);padding:14px;margin:8px 0;text-align:left}
+.ad-s{border-radius:14px;padding:12px}
+.ad-l{padding:18px;grid-template-columns:52px minmax(0,1fr)}
+.admark{width:44px;height:44px;border-radius:12px;background:var(--aac);color:var(--abg);display:grid;place-items:center;flex:none}
+.ad-l .admark,.admark.lg{width:52px;height:52px}
+.adtxt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.adlbl{font-size:13px;font-weight:600;opacity:.8}
+.adtxt b{font:700 17px/1.2 var(--disp)}
+.adtxt .adb{font-size:14px;opacity:.92}
+.adcta{align-self:flex-start;margin-top:6px;background:var(--aac);color:var(--abg);font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px}
+.slotTag{display:none}
+.fv .ad{outline:2px dashed var(--pink);outline-offset:3px}
+.fv .slotTag{display:block;position:absolute;right:10px;top:-12px;background:var(--pink);color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.adhero{background:var(--abg);color:var(--afg);border-radius:18px;padding:18px;display:grid;gap:6px;margin:6px 0 14px}
+.adhero b{font:700 24px/1.15 var(--disp)}
+.adhero small{font-size:13px;opacity:.85}
+.code{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 10px 10px 16px}
+.code b{font:700 22px/1 var(--disp);flex:1;letter-spacing:.04em}
+.okbox{display:flex;gap:10px;align-items:center;background:var(--mint);color:var(--mintInk);border-radius:14px;padding:14px;font-weight:600}
+.shw{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;width:100%;border:0;padding:0;background:var(--scrim);cursor:default}
+.sheet{position:relative;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:6px 20px calc(20px + var(--sb) + env(safe-area-inset-bottom,0px));animation:up .22s ease-out;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sh-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.sh-head>div{flex:1;min-width:0}
+.sh-cta{display:grid;gap:10px;margin-top:18px}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.bigp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0}
+.bigp .tg{display:flex;flex-wrap:wrap;gap:4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.facts div{background:var(--card);border-radius:12px;padding:10px}
+.facts dt{font-size:13px;color:var(--sub)}
+.facts dd{margin:2px 0 0;font-weight:700;white-space:nowrap}
+dl{margin:0}
+.brk{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:8px 0}
+.brk summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.brk dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.brk dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.brk .tot{font-weight:700}
+.pay{display:grid;gap:8px}
+.pay button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 14px;text-align:left;color:var(--ink)}
+.pay button[aria-checked=true]{border-color:var(--ink);background:var(--card)}
+.rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--sub);flex:none}
+.pay button[aria-checked=true] .rd{border:7px solid var(--ink)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper b{font:700 24px/1 var(--disp);min-width:24px;text-align:center}
+.stepper .iconbtn{background:var(--card)}
+.stackf .btn{margin-top:16px}
+.stackb{display:grid;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bul{margin:0 0 12px;padding-left:20px;display:grid;gap:8px}
+.emer{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 12px}
+.emer b{font:700 30px/1 var(--disp)}
+.plist{list-style:none;margin:0;padding:0}
+.prow2{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow2.top{align-items:flex-start}
+.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pt b{font-weight:600}
+.pt span{font-size:13px;color:var(--sub)}
+.pt .nt{color:var(--ink);font-size:14px;margin-top:2px}
+.more{margin-top:10px}
+.more summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.onb .onb-top{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--st) + env(safe-area-inset-top,0px) + 8px) 16px 0 20px;flex:none}
+.slides{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;padding:12px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto}
+.art{width:100%;height:auto;max-height:250px;display:block}
+.a-mint{fill:var(--mint)}
+.a-card{fill:var(--card)}
+.a-ink{fill:var(--ink)}
+.a-mi{fill:var(--mintInk)}
+.a-bgf{fill:var(--bg)}
+.a-bar{fill:var(--card2)}
+.a-barm{fill:var(--mintInk);opacity:.3}
+.a-tm{fill:var(--mint);font:700 13px var(--disp)}
+.a-ti{fill:var(--bg);font:700 13px var(--disp)}
+.a-nm{fill:var(--mintInk);font:600 15px Inter,system-ui,sans-serif}
+.a-n{fill:var(--ink);font:600 15px Inter,system-ui,sans-serif}
+.a-nm2{fill:var(--mintInk);font:700 16px var(--disp)}
+.a-pm{fill:var(--mintInk);font:700 20px var(--disp)}
+.a-p{fill:var(--ink);font:700 20px var(--disp)}
+.a-link{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.a-cardk{fill:#0c0c0d;stroke:#2d2d33;stroke-width:1.5}
+.a-chip{fill:#d8d8d4}
+.a-num{fill:#f3f3f1;font:700 20px var(--disp)}
+.a-cap{fill:#a6a6ac;font:500 13px Inter,system-ui,sans-serif}
+.a-stroke{stroke:var(--mintInk);stroke-width:2}
+.dots{display:flex;gap:2px;justify-content:center;flex:none}
+.dots button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s}
+.dots button[aria-current=true] i{background:var(--ink);width:22px}
+.signin .body{padding:calc(var(--st) + env(safe-area-inset-top,0px) + 20px) 24px 24px}
+.signin h1{margin-top:28px}
+.pw{position:relative}
+.pw .inp{padding-right:76px}
+.pw button{position:absolute;right:4px;top:3px;min-height:44px;border:0;background:none;font-weight:600;padding:0 12px;color:var(--ink)}
+.err{color:var(--warn);font-size:14px;min-height:20px;margin:8px 0 0}
+.or{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:14px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.bk{display:grid;justify-items:center;text-align:center;padding:36px 24px;gap:16px}
+.spinner{width:60px;height:60px;border-radius:50%;border:5px solid var(--card2);border-top-color:var(--ink);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;padding:0;margin:4px 0;text-align:left;display:grid;gap:12px;width:100%;max-width:330px}
+.steps li{display:flex;align-items:center;gap:10px;color:var(--sub)}
+.steps li.ok,.steps li.cur{color:var(--ink)}
+.steps .b{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.steps li.ok .b{background:var(--mint);border-color:var(--mint);color:var(--mintInk)}
+.steps li.cur .b{border-color:var(--ink)}
+.trk-h{display:flex;align-items:flex-start;gap:12px}
+.prog{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin:14px 0}
+.prog i{display:block;height:100%;background:var(--ink)}
+.drv{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:16px}
+.drv .av{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 16px/1 var(--disp);flex:none}
+.rt{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--sub);font-weight:600;margin-left:6px}
+.rt .ic{fill:currentColor;stroke:none}
+.plate{font:700 15px/1 var(--disp);border:1.5px solid var(--ink);border-radius:8px;padding:7px 8px;letter-spacing:.04em;white-space:nowrap;flex:none}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:var(--card);border-radius:14px;min-height:66px;font-size:13px;font-weight:600;padding:8px 4px;color:var(--ink)}
+.done-hero{display:grid;justify-items:start;gap:8px;padding:calc(var(--st) + env(safe-area-inset-top,0px) + 24px) 20px 20px;background:var(--mint);color:var(--mintInk)}
+.done-hero p{color:var(--mintSub);font-weight:500}
+.check{width:52px;height:52px;border-radius:50%;background:var(--mintInk);color:var(--mint);display:grid;place-items:center}
+.receipt{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:2px 16px}
+.receipt.flat{margin-top:4px}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rrow:last-child{border-bottom:0}
+.rrow span:last-child,.rrow b{text-align:right}
+.savebox{display:flex;align-items:center;gap:12px;background:var(--mint);color:var(--mintInk);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:14px;font-weight:600}
+.savebox b{font:700 26px/1 var(--disp);white-space:nowrap;flex:none}
+.stars{display:flex;gap:6px}
+.star{width:48px;height:48px;border:0;background:var(--card);border-radius:12px;display:grid;place-items:center;color:var(--sub)}
+.star[aria-pressed=true]{background:var(--ink);color:var(--mint)}
+.star[aria-pressed=true] .ic{fill:currentColor}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 22px/1.1 var(--disp);white-space:nowrap}
+.stat span{font-size:13px;color:var(--sub)}
+.stat.mint{background:var(--mint);color:var(--mintInk)}
+.stat.mint span{color:var(--mintSub)}
+.me{display:flex;align-items:center;gap:14px;padding:4px 0}
+.cardv{position:relative;aspect-ratio:1.586;max-width:420px;border-radius:20px;background:#0c0c0d;color:#f3f3f1;padding:18px 66px 18px 20px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid #2d2d33;margin-top:4px}
+.cardv .stripe{position:absolute;top:0;bottom:0;right:0;width:46px;background:var(--mint)}
+.cardv>*{position:relative}
+.cardv>.stripe{position:absolute}
+.cv-top{display:flex;justify-content:space-between;align-items:center}
+.cv-k{font-size:13px;font-weight:700;color:#0c0c0d;background:#f3f3f1;padding:4px 8px;border-radius:6px}
+.cv-num{font:700 18px/1 var(--disp);letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-bot{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.cardv.frozen{filter:grayscale(1);opacity:.55}
+.cv-fz{position:absolute;left:0;right:0;top:44%;text-align:center;font:700 20px/1 var(--disp)}
+.balance{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
+.balance b{display:block;font:700 30px/1.1 var(--disp)}
+.explain{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px}
+.explain p{margin-top:6px;color:var(--sub)}
+.explain p b{color:var(--ink)}
+.fpill{position:absolute;right:12px;bottom:calc(86px + var(--sb) + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.fvp h3{font:700 22px/1.15 var(--disp)}
+.fv-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.fvf{display:block;margin:0}
+.fvf span{display:block;font-size:13px;color:var(--sub);margin-bottom:4px;line-height:1.25;min-height:2.5em}
+.fvf .inp{min-height:44px;padding:0 10px}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv dd{margin:0;font-weight:600;white-space:nowrap}
+.kv .kvs{padding-left:12px;color:var(--sub)}
+.kv .tot{font-weight:700;border-bottom:0}
+.proj{display:grid;gap:6px;margin-top:12px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.prow b{white-space:nowrap}
+.prow .pbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
+.prow .pbar i{display:block;height:100%;background:var(--pink)}
+.ptot{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:8px;margin-top:6px}
+.ptot b{font:700 26px/1 var(--disp)}
+#side .intro,#side .fvp{background:var(--bg);border-radius:24px;padding:20px}
+#side .fvp{margin-top:12px}
+#side .intro p{margin:10px 0 12px;color:var(--sub);font-size:15px}
+#toast{position:absolute;left:50%;bottom:calc(100px + var(--sb) + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);width:max-content;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:700px) and (max-height:720px){:root{--st:0px;--sb:0px}#phone{height:calc(100% - 24px);border-width:6px;border-radius:30px}.sbar,.homebar{display:none}}
+@media (max-height:620px){.map-res{display:none}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.spinner{animation-duration:3s}#toast,.sw i,.sw i::after,.dots i{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <div class="sbar" aria-hidden="true"><span id="sbt">9:41</span><span class="sbi"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5L5.6 8.7a3.6 3.6 0 0 1 4.8 0zM3.4 6.4a6.8 6.8 0 0 1 9.2 0l1.4-1.6a8.9 8.9 0 0 0-12 0zM.6 3.3a10.9 10.9 0 0 1 14.8 0L16 2.6 14.6 1A13 13 0 0 0 1.4 1L0 2.6z"/></svg><svg width="27" height="12" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".45"/></svg></span></div>
+    <div id="app" class="app"><p style="padding:24px">Loading AllHail…</p></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="homebar" aria-hidden="true"></div>
+  </div>
+  <aside id="side" aria-label="Demo notes"></aside>
+</div>
+<script>
+'use strict';
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hash = s => { let h = 2166136261; const t = String(s); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = seed => { let s = hash(seed) % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
+const fmtTime = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const fmtDay = t => new Date(t).toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'});
+const wide = () => window.matchMedia('(min-width: 1100px)').matches;
+const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const IC = {
+  back: 'M15 18l-6-6 6-6', close: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM20 20l-4-4',
+  pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6z',
+  star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z',
+  share: 'M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12M7 8l5-5 5 5', msg: 'M4 5h16v11H9l-5 4z',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z', card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8zM4 21a8 8 0 0 1 16 0',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7v5l3 2', refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', check: 'M5 12.5l4.5 4.5L19 7', chev: 'M9 6l6 6-6 6',
+  car: 'M5 17h14v-5l-2-5H7l-2 5zM7 17v2M17 17v2M5 12h14',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 11v6M12 7.5h.01', home: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',
+  work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', plane: 'M10.5 21l1.5-6.5L5 13v-2l7 1 .5-7.5a1.5 1.5 0 0 1 3 0V12l5.5 1v2l-5.5-.5L14 21z',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM14.5 9.5c-.4-.9-1.3-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.1-.6-2.5-1.5M12 6.5V8M12 16v1.5',
+  out: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18',
+  plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', chart: 'M4 20V10M10 20V4M16 20v-7M2 20h20', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  phone: 'M7 3h10v18H7zM11 18h2', flag: 'M5 21V4M5 4h11l-2 4 2 4H5'
+};
+const ic = (n, sz = 22) => `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const logo = (sz = 28) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="lg-b"/><rect x="7" y="8" width="18" height="4" rx="2" class="lg-m"/><rect x="7" y="14.5" width="13" height="4" rx="2" class="lg-w"/><rect x="7" y="21" width="8" height="4" rx="2" class="lg-w"/></svg>`;
+
+/* ---------- ride apps ---------- */
+const P = {
+  uber: {n: 'Uber', m: 'Ub', kind: 'Rideshare', how: 'web', prods: [
+    {id: 'x', n: 'UberX', c: 'standard', s: 4, p: [2, 1.1, .3, 3.25, 9], e: [3, 8]},
+    {id: 'save', n: 'UberX Wait & Save', c: 'wait', s: 4, p: [1.8, .95, .26, 3.25, 8], e: [10, 16], note: 'A lower price for a longer wait.'},
+    {id: 'comfort', n: 'Uber Comfort', c: 'comfort', s: 4, p: [2.5, 1.45, .38, 3.25, 11], e: [4, 9]},
+    {id: 'xl', n: 'UberXL', c: 'xl', s: 6, p: [3.5, 1.85, .45, 3.25, 13], e: [5, 11]},
+    {id: 'black', n: 'Uber Black', c: 'black', s: 4, p: [8, 3.2, .65, 0, 18], e: [6, 12]}]},
+  lyft: {n: 'Lyft', m: 'Ly', kind: 'Rideshare', how: 'web', prods: [
+    {id: 'std', n: 'Lyft', c: 'standard', s: 4, p: [2.2, 1.05, .32, 3.1, 9], e: [3, 8]},
+    {id: 'save', n: 'Lyft Wait & Save', c: 'wait', s: 4, p: [1.6, .92, .27, 3.1, 8], e: [11, 17], note: 'A lower price for a longer wait.'},
+    {id: 'prio', n: 'Lyft Priority Pickup', c: 'standard', s: 4, p: [3.2, 1.25, .36, 3.1, 11], e: [2, 4], note: 'A shorter wait for a higher price.'},
+    {id: 'xl', n: 'Lyft XL', c: 'xl', s: 6, p: [3.4, 1.8, .44, 3.1, 13], e: [5, 11]},
+    {id: 'black', n: 'Lyft Black', c: 'black', s: 4, p: [7.5, 3.1, .6, 0, 17], e: [7, 13]}]},
+  waymo: {n: 'Waymo', m: 'Wm', kind: 'Robotaxi', how: 'app', prods: [{id: 'av', n: 'Waymo', c: 'robotaxi', s: 4, p: [3.5, 1.6, .4, 0, 9], e: [5, 13], note: 'Fully driverless. You unlock the car from the app.'}]},
+  tesla: {n: 'Tesla Robotaxi', m: 'Ts', kind: 'Robotaxi', how: 'app', prods: [{id: 'y', n: 'Tesla Robotaxi', c: 'robotaxi', s: 4, p: [2.5, .75, .15, 0, 5], e: [5, 12]}]},
+  zoox: {n: 'Zoox', m: 'Zx', kind: 'Robotaxi', how: 'app', prods: [{id: 'av', n: 'Zoox', c: 'robotaxi', s: 4, p: [3, 1.2, .3, 0, 7], e: [6, 14], note: 'Seats face each other and there is no steering wheel.'}]},
+  curb: {n: 'Curb', m: 'Cb', kind: 'Taxi', how: 'app', prods: [{id: 'taxi', n: 'Curb Taxi', c: 'taxi', s: 4, p: [3.1, 2.7, .35, 1, 0], e: [4, 11], note: 'A licensed taxi with an upfront price.'}]},
+  bolt: {n: 'Bolt', m: 'Bt', kind: 'Rideshare', how: 'app', prods: [
+    {id: 'std', n: 'Bolt', c: 'standard', s: 4, p: [2.5, 1.25, .2, 0, 6], e: [3, 8]},
+    {id: 'comfort', n: 'Bolt Comfort', c: 'comfort', s: 4, p: [3, 1.5, .24, 0, 8], e: [4, 9]},
+    {id: 'xl', n: 'Bolt XL', c: 'xl', s: 6, p: [3.6, 1.9, .3, 0, 10], e: [6, 12]}]},
+  freenow: {n: 'FREENOW', m: 'Fn', kind: 'Taxi app', how: 'app', prods: [
+    {id: 'cab', n: 'FREENOW Black Cab', c: 'taxi', s: 5, p: [3.8, 2.6, .4, 0, 0], e: [4, 10]},
+    {id: 'ride', n: 'FREENOW Ride', c: 'standard', s: 4, p: [3, 1.4, .25, 0, 7], e: [4, 10]}]},
+  addisonlee: {n: 'Addison Lee', m: 'AL', kind: 'Minicab', how: 'app', prods: [
+    {id: 'std', n: 'Addison Lee Standard', c: 'standard', s: 4, p: [6, 2.4, .3, 0, 12], e: [6, 14]},
+    {id: 'exec', n: 'Addison Lee Executive', c: 'black', s: 4, p: [10, 3.6, .45, 0, 20], e: [8, 16]}]},
+  didi: {n: 'DiDi', m: 'Di', kind: 'Rideshare', how: 'app', prods: [
+    {id: 'exp', n: 'DiDi Express', c: 'standard', s: 4, p: [1.6, .9, .22, .5, 4], e: [3, 9]},
+    {id: 'taxi', n: 'DiDi Taxi', c: 'taxi', s: 4, p: [1.8, 1, .25, 0, 4], e: [4, 10]}]},
+  cabify: {n: 'Cabify', m: 'Cf', kind: 'Rideshare', how: 'app', prods: [
+    {id: 'std', n: 'Cabify', c: 'standard', s: 4, p: [2, 1.05, .25, .5, 5], e: [4, 10]},
+    {id: 'xl', n: 'Cabify XL', c: 'xl', s: 6, p: [2.9, 1.5, .34, .5, 7], e: [6, 12]}]},
+  indrive: {n: 'inDrive', m: 'iD', kind: 'Rideshare', how: 'app', prods: [{id: 'offer', n: 'inDrive', c: 'standard', s: 4, p: [1.4, .85, .2, 0, 4], e: [3, 9], note: 'You name a fare and nearby drivers accept or counter it.'}]},
+  welcome: {n: 'Welcome Pickups', m: 'WP', kind: 'Airport transfer', how: 'partner', prods: [{id: 'sedan', n: 'Meet and greet sedan', c: 'prebook', s: 3, p: [35, 2, 0, 0, 45], e: [30, 30], note: 'The driver meets you at arrivals and tracks your flight.'}]},
+  mozio: {n: 'Mozio', m: 'Mz', kind: 'Airport transfer', how: 'partner', prods: [
+    {id: 'shuttle', n: 'Mozio shared shuttle', c: 'prebook', s: 1, p: [16, .55, 0, 0, 18], e: [45, 45], note: 'Priced per person in a shared van.'},
+    {id: 'private', n: 'Mozio private sedan', c: 'prebook', s: 3, p: [28, 2.2, 0, 0, 40], e: [30, 30]}]}
+};
+const EXTRA = {austin: {
+  uber: [{id: 'waymo', n: 'Waymo on Uber', c: 'robotaxi', s: 4, p: [3, 1.5, .38, 0, 8], e: [6, 14], note: 'In Austin, Waymo rides are booked through Uber.'}],
+  tesla: [{id: 'cyber', n: 'Tesla Cybercab', c: 'robotaxi', s: 2, p: [2.2, .7, .14, 0, 5], e: [7, 15], note: 'Two seats and no steering wheel.'}]}};
+const HOW = {
+  web: {label: 'Live prices with your login', steps: n => [`${n}'s own sign-in page opens inside AllHail.`, `You sign in there. Your password goes to ${n}, not to AllHail.`, 'AllHail shows your live prices and books when you tap.']},
+  app: {label: 'Live on Android, estimate on iPhone', steps: n => [`On Android, AllHail reads the price the ${n} app shows you.`, `On iPhone, you see an estimate and AllHail opens ${n} to book.`, 'You can unlink any time in Profile.']},
+  partner: {label: 'Official partner, no login', steps: n => [`${n} prices come straight from its booking system.`, 'No account needed and you pay the same price.', 'AllHail earns a commission from the partner.']}
+};
+const NOTE = {
+  uber: {austin: 'Includes Waymo, which books only through Uber in Austin.'},
+  waymo: {_: 'Robotaxi in at least 14 US cities, booked in its own app.'},
+  tesla: {_: 'Robotaxi app with service areas in Austin, Dallas, Houston, Miami, Orlando, Tampa and the Bay Area.'},
+  zoox: {vegas: 'Paid rides on and near the Strip, plus the airport.', sf: 'Early-rider program with free rides.'},
+  curb: {_: 'Licensed taxis. Also bookable inside Lyft in some cities.'},
+  freenow: {_: 'London black cabs and private hire. Owned by Lyft.'},
+  indrive: {_: 'Riders name a fare and drivers accept or counter.'},
+  welcome: {_: 'Airport transfers. Pays affiliates 8% per booking.'},
+  mozio: {_: '3,000+ transfer companies through one API, with a commission per booking.'}
+};
+const CLS = {standard: 'Standard', wait: 'Wait & Save', comfort: 'Comfort', xl: 'XL', black: 'Premium', robotaxi: 'Robotaxi', taxi: 'Taxi', prebook: 'Pre-book'};
+const CLS_ORDER = ['standard', 'wait', 'comfort', 'xl', 'black', 'robotaxi', 'taxi', 'prebook'];
+const GROUP = {standard: 'std', wait: 'std', comfort: 'std', robotaxi: 'std', taxi: 'std', prebook: 'std', xl: 'xl', black: 'black'};
+const FX = {'$': 1, '£': 1.27, 'MX$': 0.058};
+
+/* ---------- cities (sample map coordinates on a 0 to 100 grid) ---------- */
+const CITIES = {
+  la: {n: 'Los Angeles', cur: '$', sc: 1, mi: .32, mph: 22, unit: 'mi', prov: ['uber', 'lyft', 'waymo', 'curb', 'welcome', 'mozio'],
+    start: {id: 'here', n: '7th St & Figueroa', sub: 'Downtown LA', x: 56, y: 52, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Echo Park', x: 57, y: 40, ic: 'home'}, {id: 'work', n: 'Work', sub: 'Bunker Hill', x: 59, y: 49, ic: 'work'},
+      {id: 'lax', n: 'LAX Terminal 4', sub: 'Los Angeles International Airport', x: 22, y: 88, ic: 'plane', air: 1},
+      {id: 'smp', n: 'Santa Monica Pier', sub: '200 Santa Monica Pier', x: 9, y: 62, ic: 'pin'},
+      {id: 'grif', n: 'Griffith Observatory', sub: '2800 E Observatory Rd', x: 52, y: 16, ic: 'pin'},
+      {id: 'grove', n: 'The Grove', sub: '189 The Grove Dr', x: 38, y: 44, ic: 'pin'},
+      {id: 'union', n: 'Union Station', sub: '800 N Alameda St', x: 62, y: 46, ic: 'pin'},
+      {id: 'venice', n: 'Venice Beach Boardwalk', sub: 'Ocean Front Walk', x: 11, y: 74, ic: 'pin'},
+      {id: 'bowl', n: 'Hollywood Bowl', sub: '2301 N Highland Ave', x: 42, y: 24, ic: 'pin'}],
+    water: ['M-300 -300H5C9 15 3 45 7 60C10 72 5 86 13 400H-300Z'], parks: [[44, 9, 16, 10], [61, 30, 6, 5]]},
+  sf: {n: 'San Francisco', cur: '$', sc: 1.15, mi: .11, mph: 13, unit: 'mi', prov: ['uber', 'lyft', 'waymo', 'tesla', 'zoox', 'curb', 'welcome', 'mozio'],
+    start: {id: 'here', n: 'Union Square', sub: 'Powell St & Geary St', x: 62, y: 40, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Noe Valley', x: 50, y: 68, ic: 'home'}, {id: 'work', n: 'Work', sub: 'SoMa', x: 68, y: 46, ic: 'work'},
+      {id: 'sfo', n: 'SFO International', sub: 'San Francisco International Airport', x: 60, y: 99, ic: 'plane', air: 1, ex: 8},
+      {id: 'ferry', n: 'Ferry Building', sub: '1 Ferry Building', x: 73, y: 33, ic: 'pin'},
+      {id: 'ggp', n: 'Golden Gate Park', sub: 'Music Concourse', x: 24, y: 46, ic: 'pin'},
+      {id: 'chase', n: 'Chase Center', sub: '1 Warriors Way', x: 76, y: 58, ic: 'pin'},
+      {id: 'wharf', n: "Fisherman's Wharf", sub: 'Pier 39', x: 58, y: 16, ic: 'pin'},
+      {id: 'dolores', n: 'Mission Dolores Park', sub: 'Dolores St & 19th St', x: 54, y: 60, ic: 'pin'}],
+    water: ['M-300 -300H5C3 30 6 70 4 400H-300Z', 'M-300 -300H400V10C100 13 75 7 45 11C25 13 10 8 -300 11Z', 'M86 -300H400V400H92C87 90 93 50 86 -300Z'], parks: [[8, 43, 30, 6]]},
+  austin: {n: 'Austin', cur: '$', sc: .95, mi: .2, mph: 24, unit: 'mi', prov: ['uber', 'lyft', 'tesla', 'curb', 'mozio'],
+    start: {id: 'here', n: 'Congress Ave & 6th St', sub: 'Downtown Austin', x: 55, y: 48, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Travis Heights', x: 60, y: 66, ic: 'home'}, {id: 'work', n: 'Work', sub: 'The Domain', x: 50, y: 8, ic: 'work', ex: 3},
+      {id: 'aus', n: 'Austin-Bergstrom Airport', sub: '3600 Presidential Blvd', x: 90, y: 84, ic: 'plane', air: 1, ex: 2},
+      {id: 'ut', n: 'University of Texas', sub: 'Main Building', x: 56, y: 30, ic: 'pin'},
+      {id: 'zilker', n: 'Zilker Park', sub: '2100 Barton Springs Rd', x: 38, y: 62, ic: 'pin'},
+      {id: 'soco', n: 'South Congress', sub: 'S Congress Ave & Elizabeth St', x: 56, y: 70, ic: 'pin'},
+      {id: 'rainey', n: 'Rainey Street', sub: 'Rainey St Historic District', x: 62, y: 52, ic: 'pin'},
+      {id: 'q2', n: 'Q2 Stadium', sub: '10414 McKalla Pl', x: 46, y: 4, ic: 'pin', ex: 3}],
+    water: ['M-300 56C10 53 30 59 50 55S90 58 400 53V60C90 65 70 61 50 62S10 60 -300 63Z'], parks: [[33, 60, 10, 5]]},
+  vegas: {n: 'Las Vegas', cur: '$', sc: 1, mi: .14, mph: 20, unit: 'mi', prov: ['uber', 'lyft', 'waymo', 'zoox', 'curb', 'welcome', 'mozio'],
+    start: {id: 'here', n: 'Bellagio', sub: 'Las Vegas Blvd S', x: 46, y: 56, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Summerlin', x: 6, y: 40, ic: 'home', ex: 6}, {id: 'work', n: 'Work', sub: 'Arts District', x: 52, y: 24, ic: 'work'},
+      {id: 'las', n: 'Harry Reid Airport', sub: 'Terminal 1', x: 62, y: 86, ic: 'plane', air: 1},
+      {id: 'sphere', n: 'Sphere', sub: '255 Sands Ave', x: 58, y: 50, ic: 'pin'},
+      {id: 'fremont', n: 'Fremont Street', sub: 'Fremont Street Experience', x: 56, y: 12, ic: 'pin'},
+      {id: 'allegiant', n: 'Allegiant Stadium', sub: '3333 Al Davis Way', x: 36, y: 72, ic: 'pin'},
+      {id: 'lvcc', n: 'Convention Center', sub: '3150 Paradise Rd', x: 62, y: 42, ic: 'pin'},
+      {id: 'area15', n: 'Area15', sub: '3215 S Rancho Dr', x: 28, y: 46, ic: 'pin'}],
+    water: [], parks: [[20, 30, 6, 6]]},
+  miami: {n: 'Miami', cur: '$', sc: 1, mi: .18, mph: 20, unit: 'mi', prov: ['uber', 'lyft', 'waymo', 'tesla', 'curb', 'welcome', 'mozio'],
+    start: {id: 'here', n: 'Brickell City Centre', sub: '701 S Miami Ave', x: 50, y: 62, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Coconut Grove', x: 38, y: 84, ic: 'home'}, {id: 'work', n: 'Work', sub: 'Downtown Miami', x: 52, y: 54, ic: 'work'},
+      {id: 'mia', n: 'Miami International Airport', sub: 'Central Terminal', x: 14, y: 40, ic: 'plane', air: 1},
+      {id: 'sobe', n: 'South Beach', sub: 'Ocean Dr & 10th St', x: 88, y: 70, ic: 'pin'},
+      {id: 'wynwood', n: 'Wynwood Walls', sub: '2516 NW 2nd Ave', x: 48, y: 38, ic: 'pin'},
+      {id: 'kaseya', n: 'Kaseya Center', sub: '601 Biscayne Blvd', x: 56, y: 52, ic: 'pin'},
+      {id: 'havana', n: 'Little Havana', sub: 'Calle Ocho', x: 36, y: 60, ic: 'pin'},
+      {id: 'design', n: 'Design District', sub: 'NE 40th St', x: 50, y: 28, ic: 'pin'}],
+    water: ['M64 -300H80C78 30 82 70 79 400H64C67 70 62 30 64 -300Z', 'M95 -300H400V400H97C94 80 98 40 95 -300Z'], parks: []},
+  nyc: {n: 'New York', cur: '$', sc: 1.2, mi: .12, mph: 11, unit: 'mi', prov: ['uber', 'lyft', 'curb', 'welcome', 'mozio'],
+    start: {id: 'here', n: 'Times Square', sub: '7th Ave & W 45th St', x: 44, y: 38, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Park Slope, Brooklyn', x: 74, y: 94, ic: 'home'}, {id: 'work', n: 'Work', sub: 'Flatiron District', x: 47, y: 52, ic: 'work'},
+      {id: 'jfk', n: 'JFK Terminal 4', sub: 'JFK International Airport', x: 96, y: 96, ic: 'plane', air: 1, ex: 9},
+      {id: 'lga', n: 'LaGuardia Terminal B', sub: 'LaGuardia Airport', x: 88, y: 26, ic: 'plane', air: 1, ex: 3},
+      {id: 'cp', n: 'Central Park', sub: 'Bethesda Terrace', x: 49, y: 22, ic: 'pin'},
+      {id: 'gct', n: 'Grand Central', sub: '89 E 42nd St', x: 51, y: 40, ic: 'pin'},
+      {id: 'hy', n: 'Hudson Yards', sub: '20 Hudson Yards', x: 33, y: 42, ic: 'pin'},
+      {id: 'soho', n: 'SoHo', sub: 'Prince St & Broadway', x: 44, y: 66, ic: 'pin'},
+      {id: 'wburg', n: 'Williamsburg', sub: 'Bedford Ave', x: 80, y: 62, ic: 'pin'},
+      {id: 'bbp', n: 'Brooklyn Bridge Park', sub: 'Pier 1', x: 72, y: 82, ic: 'pin'}],
+    water: ['M16 -300H28C26 30 30 60 24 400H12C18 60 14 30 16 -300Z', 'M58 -300H66C64 30 69 55 62 400H54C60 60 57 30 58 -300Z'], parks: [[44, 8, 10, 24]]},
+  london: {n: 'London', cur: '£', sc: .8, mi: .16, mph: 11, unit: 'mi', prov: ['uber', 'bolt', 'freenow', 'addisonlee', 'welcome', 'mozio'],
+    start: {id: 'here', n: "King's Cross", sub: 'Euston Rd', x: 52, y: 28, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Islington', x: 58, y: 22, ic: 'home'}, {id: 'work', n: 'Work', sub: 'The City', x: 62, y: 46, ic: 'work'},
+      {id: 'lhr', n: 'Heathrow Terminal 5', sub: 'Heathrow Airport', x: 2, y: 58, ic: 'plane', air: 1, ex: 11},
+      {id: 'tower', n: 'Tower of London', sub: 'Tower Hill', x: 68, y: 52, ic: 'pin'},
+      {id: 'shore', n: 'Shoreditch', sub: 'Shoreditch High St', x: 66, y: 36, ic: 'pin'},
+      {id: 'west', n: 'Westminster', sub: 'Parliament Square', x: 46, y: 59, ic: 'pin'},
+      {id: 'camden', n: 'Camden Market', sub: 'Camden Lock Pl', x: 44, y: 16, ic: 'pin'},
+      {id: 'notting', n: 'Notting Hill', sub: 'Portobello Rd', x: 22, y: 40, ic: 'pin'},
+      {id: 'canary', n: 'Canary Wharf', sub: 'Canada Square', x: 88, y: 55, ic: 'pin'}],
+    water: ['M-300 64C0 61 20 70 38 65S58 53 70 58C82 63 100 70 400 61V68C100 77 82 70 70 65C60 61 50 72 38 72C20 77 0 68 -300 71Z'], parks: [[27, 44, 11, 7], [38, 18, 9, 7]]},
+  cdmx: {n: 'Mexico City', cur: 'MX$', sc: 8.5, mi: .2, mph: 13, unit: 'km', prov: ['uber', 'didi', 'cabify', 'indrive', 'mozio'],
+    start: {id: 'here', n: 'Roma Norte', sub: 'Av. Álvaro Obregón', x: 44, y: 56, ic: 'pin'},
+    places: [
+      {id: 'home', n: 'Home', sub: 'Condesa', x: 38, y: 60, ic: 'home'}, {id: 'work', n: 'Work', sub: 'Polanco', x: 26, y: 34, ic: 'work'},
+      {id: 'mex', n: 'AICM Terminal 1', sub: 'Mexico City International Airport', x: 84, y: 46, ic: 'plane', air: 1},
+      {id: 'zocalo', n: 'Zócalo', sub: 'Plaza de la Constitución', x: 60, y: 44, ic: 'pin'},
+      {id: 'chap', n: 'Chapultepec Castle', sub: 'Bosque de Chapultepec', x: 28, y: 48, ic: 'pin'},
+      {id: 'coyo', n: 'Coyoacán', sub: 'Jardín Centenario', x: 48, y: 88, ic: 'pin'},
+      {id: 'azteca', n: 'Estadio Azteca', sub: 'Calz. de Tlalpan', x: 52, y: 99, ic: 'pin', ex: 3},
+      {id: 'bellas', n: 'Palacio de Bellas Artes', sub: 'Av. Juárez', x: 56, y: 42, ic: 'pin'}],
+    water: [], parks: [[20, 42, 12, 9]]}
+};
+const CITY_GROUPS = [['United States', ['la', 'sf', 'austin', 'vegas', 'miami', 'nyc']], ['International', ['london', 'cdmx']]];
+
+/* ---------- sample advertisers (all fictional) ---------- */
+const ADS = {
+  northstar: {brand: 'Northstar Rewards Visa', kind: 'card', head: 'Earn 5x points on every ride', body: 'Plus 3x on dining. $0 intro annual fee.', cta: 'Apply now', bg: '#16236b', fg: '#ffffff', ac: '#ffd166', fine: 'Fictional bank and card for this demo.', mark: 'M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'},
+  meridian: {brand: 'Meridian Cash Card', kind: 'card', head: '3% back on rideshare and taxis', body: 'No annual fee. 1.5% back on everything else.', cta: 'Apply now', bg: '#e9e4ff', fg: '#1d1640', ac: '#1d1640', fine: 'Fictional card for this demo.', mark: 'M3 16a9 9 0 0 1 18 0zM12 7v3'},
+  lumen: {brand: 'Lumen Coffee', kind: 'local', head: 'Free pastry with any drink', body: 'Today at shops near your pickup.', cta: 'Get offer', code: 'LUMENRIDE', bg: '#3b2416', fg: '#fff3e8', ac: '#ff9f5a', fine: 'Fictional coffee shop for this demo.', mark: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4'},
+  nimbus: {brand: 'Nimbus+', kind: 'stream', head: 'Watch on the way: 3 months free', body: 'Shows and movies without ads. Cancel any time.', cta: 'Start free trial', bg: '#0f1c2e', fg: '#eaf2ff', ac: '#7cc4ff', fine: 'Fictional streaming service for this demo.', mark: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A4 4 0 1 1 17 18z'},
+  casaverde: {brand: 'Casa Verde Tacos', kind: 'local', head: '15% off near your destination', body: 'Show code ALLHAIL15 at the counter.', cta: 'Get code', code: 'ALLHAIL15', bg: '#d9442b', fg: '#ffffff', ac: '#ffe27a', fine: 'Fictional restaurant for this demo.', mark: 'M3 16a9 9 0 0 1 18 0zM7 16l2-4M12 16v-5M17 16l-2-4'},
+  parkway: {brand: 'Parkway Hotels', kind: 'travel', head: '20% off weekend stays', body: 'Members save more in 40 cities.', cta: 'See rates', bg: '#0e4d52', fg: '#eafffb', ac: '#ffcf9e', fine: 'Fictional hotel group for this demo.', mark: 'M5 21V5h9v16M14 9h5v12M8 9h2M8 13h2M8 17h2'},
+  tern: {brand: 'Tern eSIM', kind: 'travel', head: '10 GB abroad for $12', body: 'Set it up before you board.', cta: 'Get code', code: 'HAIL10', bg: '#ffd23f', fg: '#1a1400', ac: '#1a1400', fine: 'Fictional mobile plan for this demo.', mark: 'M7 3h7l4 4v14H7zM10 12h5v6h-5z'}
+};
+const SLOTS = {home_banner: {n: 'Home banner', cpm: 'banner'}, results_native: {n: 'Results card', cpm: 'native'}, detail_card: {n: 'Ride detail', cpm: 'native'}, wait_screen: {n: 'Pickup wait', cpm: 'wait'}, in_ride: {n: 'In-ride', cpm: 'ride'}, post_ride: {n: 'Receipt', cpm: 'post'}, deals_feed: {n: 'Deals tab', cpm: 'deals'}};
+const HOME_ADS = ['lumen', 'parkway', 'nimbus', 'tern'];
+const DEALS = [['Cards that pay you back for rides', ['northstar', 'meridian']], ['Near you', ['lumen', 'casaverde']], ['Travel', ['parkway', 'tern']], ['Watch on the way', ['nimbus']]];
+const NAMES = ['Marcus T.', 'Priya S.', 'Diego R.', 'Hannah K.', 'Jamal W.', 'Sofia M.', 'Tomás G.', 'Grace L.', 'Kwame A.', 'Elena V.', 'Ravi P.', 'Noor H.'];
+const CARS = {standard: ['Toyota Camry', 'Honda Accord', 'Hyundai Ioniq 5', 'Kia Niro', 'Toyota Prius', 'Tesla Model 3'], comfort: ['Toyota Camry Hybrid', 'Tesla Model Y', 'Honda Accord Hybrid'], xl: ['Chevrolet Suburban', 'Honda Odyssey', 'Toyota Highlander'], black: ['Lincoln Aviator', 'Cadillac Escalade', 'Mercedes-Benz E-Class'], taxi: ['Toyota Camry Hybrid', 'Ford Escape Hybrid', 'Toyota Sienna Hybrid'], prebook: ['Mercedes-Benz E-Class', 'Cadillac XT6']};
+const COLORS = ['Black', 'White', 'Silver', 'Gray', 'Blue', 'Red'];
+
+/* ---------- state ---------- */
+const KEY = 'allhail-demo-v1';
+const RATES0 = {banner: 2, native: 8, wait: 12, ride: 15, post: 8, deals: 5, cpc: .4, bounty: 100, inter: 1.15, cashback: .5, commission: 8};
+const PROJ0 = {mau: 10000, rides: 4, fare: 25, card: 25, air: 3, airFare: 95, appr: 2, ctr: 1.5};
+function seedHistory(){
+  const t = Date.now(), d = 864e5, h = 36e5;
+  return [
+    {id: 'h1', t: t - d - 3 * h, city: 'la', from: '7th St & Figueroa', to: 'Santa Monica Pier', pid: 'lyft', prod: 'Lyft Wait & Save', price: 24.8, saved: 6.35, cb: .12, d: 15.5, dur: 45, rating: 5, tip: 3, card: true},
+    {id: 'h2', t: t - 2 * d - 8 * h, city: 'la', from: 'Home', to: 'Union Station', pid: 'waymo', prod: 'Waymo', price: 14.6, saved: 2.1, cb: .07, d: 2.3, dur: 9, rating: 5, tip: 0, card: true},
+    {id: 'h3', t: t - 4 * d - 2 * h, city: 'la', from: 'Work', to: 'The Grove', pid: 'uber', prod: 'UberX', price: 16.25, saved: 3.4, cb: .08, d: 5.4, dur: 18, rating: 4, tip: 2, card: true},
+    {id: 'h4', t: t - 6 * d - 5 * h, city: 'la', from: 'Home', to: 'LAX Terminal 4', pid: 'welcome', prod: 'Meet and greet sedan', price: 72, saved: 0, cb: .36, d: 17.2, dur: 50, rating: 5, tip: 0, card: true},
+    {id: 'h5', t: t - 9 * d - h, city: 'sf', from: 'Union Square', to: 'Ferry Building', pid: 'zoox', prod: 'Zoox', price: 0, saved: 9.8, cb: 0, d: 1.7, dur: 11, rating: 5, tip: 0, card: false},
+    {id: 'h6', t: t - 12 * d - 6 * h, city: 'la', from: 'Home', to: 'Hollywood Bowl', pid: 'curb', prod: 'Curb Taxi', price: 21.4, saved: 4.75, cb: .11, d: 4.9, dur: 16, rating: 5, tip: 3, card: true},
+    {id: 'h7', t: t - 17 * d - 4 * h, city: 'la', from: 'Work', to: 'Griffith Observatory', pid: 'uber', prod: 'Uber Comfort', price: 23.9, saved: 1.95, cb: 0, d: 9.8, dur: 29, rating: 4, tip: 0, card: false}];
+}
+const freshStats = () => ({imp: {}, clicks: 0, approvals: 0, approved: {}, cardRides: 0, cardVolume: 0, partnerBookings: 0, partnerVolume: 0});
+function fresh(){
+  return {v: 1, screen: 'onboard', tab: 'home', stack: [], slide: 0, signedIn: false, user: {name: 'Alex Rivera', email: 'alex@example.com'},
+    city: 'la', covCity: 'la', pickup: 'here', dest: null, query: '', smode: 'to', linked: {},
+    prefs: {sort: 'best', balance: .6, robotaxi: true, taxi: true, avoidSurge: false, hideEst: false, alerts: true, personalAds: true},
+    sort: 'best', filter: 'all', quoteSlot: 0, quoteRev: 0, quotedAt: 0, drops: {}, dropped: null, alert: null, pay: 'card', sheet: null, ride: null,
+    history: seedHistory(), reservations: [], wallet: {balance: 12.84, frozen: false, show: false, added: {uber: true}},
+    founder: {on: false, outlines: true, rates: {...RATES0}, proj: {...PROJ0}, stats: freshStats()}, adSeq: 0};
+}
+let S = fresh();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load(){ try { const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function adopt(d){
+  if (!d || d.v !== 1) return;
+  const f = fresh(), F = d.founder || {};
+  S = {...f, ...d, prefs: {...f.prefs, ...(d.prefs || {})}, wallet: {...f.wallet, ...(d.wallet || {})},
+    founder: {...f.founder, ...F, rates: {...f.founder.rates, ...(F.rates || {})}, proj: {...f.founder.proj, ...(F.proj || {})}, stats: {...f.founder.stats, ...(F.stats || {})}}};
+  if (!CITIES[S.city]) S.city = 'la';
+  if (!Array.isArray(S.history)) S.history = f.history;
+  if (!Array.isArray(S.reservations)) S.reservations = [];
+  S.sheet = null;
+}
+
+/* ---------- timers ---------- */
+let timers = [], trk = 0, resT = 0, alertT = 0, toastT = 0;
+const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; clearInterval(resT); resT = 0; clearTimeout(alertT); alertT = 0; }
+function stopTracker(){ clearInterval(trk); trk = 0; }
+function toast(m){ const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+
+/* ---------- helpers ---------- */
+const usd = v => '$' + (Math.round(v * 100) / 100).toFixed(2);
+const usd0 = v => '$' + Math.round(v).toLocaleString();
+function money(v, city = S.city){ const c = CITIES[city].cur; return c === 'MX$' ? 'MX$' + Math.round(v) : c + (Math.round(v * 100) / 100).toFixed(2); }
+function fmtDistC(d, city){ return CITIES[city].unit === 'km' ? (d * 1.609).toFixed(1) + ' km' : d.toFixed(1) + ' mi'; }
+const fmtDist = d => fmtDistC(d, S.city);
+const initialsOf = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'A';
+const initials = () => initialsOf(S.user.name);
+function place(id){ const C = CITIES[S.city]; if (!id || id === 'here') return C.start; return C.places.find(p => p.id === id) || C.start; }
+function tripM(A, B){ const C = CITIES[S.city]; const d = Math.max(.6, (Math.abs(A.x - B.x) + Math.abs(A.y - B.y)) * .85 * C.mi + (A.ex || 0) + (B.ex || 0)); return {d, dur: Math.round(d / C.mph * 60 + 3)}; }
+function cityProv(c = S.city){ return CITIES[c].prov.filter(p => P[p].how !== 'partner'); }
+function linkedCount(){ return cityProv().filter(p => S.linked[p]).length; }
+function listJoin(a){ if (a.length <= 1) return a.join(''); if (a.length === 2) return a.join(' and '); if (a.length === 3) return `${a[0]}, ${a[1]} and ${a[2]}`; return `${a.slice(0, 2).join(', ')} and ${a.length - 2} more`; }
+function imp(slot, n = 1){ const m = S.founder.stats.imp; m[slot] = (m[slot] || 0) + n; }
+
+/* ---------- prices ---------- */
+function quotes(){
+  const C = CITIES[S.city], A = place(S.pickup), B = place(S.dest);
+  const {d, dur} = tripM(A, B);
+  const air = !!(A.air || B.air);
+  const slot = S.quoteSlot + S.quoteRev;
+  const out = [];
+  for (const pid of C.prov) {
+    const pr = P[pid];
+    if (pr.how === 'partner' && !air) continue;
+    const r0 = rng(S.city + pid + slot);
+    let surge = 1;
+    const calm = pr.how === 'partner' || ['tesla', 'zoox', 'curb', 'freenow'].includes(pid);
+    if (!calm && r0() > .6) surge = Math.round((1.1 + r0() * .7) * 10) / 10;
+    const prods = pr.prods.concat(((EXTRA[S.city] || {})[pid]) || []);
+    for (const p of prods) {
+      if (p.c === 'robotaxi' && !S.prefs.robotaxi) continue;
+      if (p.c === 'taxi' && !S.prefs.taxi) continue;
+      if (p.c === 'robotaxi' && air && !(pid === 'zoox' && S.city === 'vegas')) continue;
+      const r = rng(S.city + pid + p.id + slot + B.id + A.id);
+      const [b, mi, mn, fee, minF] = p.p;
+      const sum = b + mi * d + mn * dur + fee, raw = Math.max(minF, sum);
+      const key = pid + ':' + p.id;
+      const su = p.c === 'taxi' || p.c === 'prebook' ? 1 : surge;
+      let price = raw * su * C.sc * (.97 + r() * .06) * (S.drops[key] || 1);
+      const free = pid === 'zoox' && S.city === 'sf';
+      if (free) price = 0;
+      price = C.cur === 'MX$' ? Math.round(price) : Math.round(price * 100) / 100;
+      const live = pr.how === 'partner' || !!S.linked[pid];
+      const eta = p.e[0] === p.e[1] ? p.e[0] : Math.round(p.e[0] + r() * (p.e[1] - p.e[0]));
+      out.push({key, pid, pr, p, c: p.c, price, lo: price * .9, hi: price * 1.12, live, surge: su, eta, arrive: eta + dur, d, dur, free, sum, raw});
+    }
+  }
+  return {A, B, d, dur, list: out};
+}
+function visibleQuotes(){
+  const q = quotes();
+  let L = q.list, hiddenSurge = 0, hiddenEst = 0;
+  if (S.prefs.avoidSurge) { const n = L.length; L = L.filter(o => o.surge < 1.3); hiddenSurge = n - L.length; }
+  if (S.prefs.hideEst) { const n = L.length; L = L.filter(o => o.live); hiddenEst = n - L.length; }
+  const classes = [...new Set(L.map(o => o.c))];
+  if (S.filter !== 'all' && !classes.includes(S.filter)) S.filter = 'all';
+  const shown = S.filter === 'all' ? L : L.filter(o => o.c === S.filter);
+  return {...q, all: L, shown, classes, hiddenSurge, hiddenEst};
+}
+function ranked(list, sort){
+  const L = list.slice();
+  if (!L.length) return L;
+  const ps = L.map(o => o.price), ts = L.map(o => o.arrive);
+  const pmin = Math.min(...ps), pmax = Math.max(...ps), tmin = Math.min(...ts), tmax = Math.max(...ts), w = S.prefs.balance;
+  for (const o of L) { const pn = pmax > pmin ? (o.price - pmin) / (pmax - pmin) : 0, tn = tmax > tmin ? (o.arrive - tmin) / (tmax - tmin) : 0; o.score = w * pn + (1 - w) * tn; }
+  if (sort === 'cheap') L.sort((a, b) => a.price - b.price || a.arrive - b.arrive);
+  else if (sort === 'fast') L.sort((a, b) => a.arrive - b.arrive || a.price - b.price);
+  else L.sort((a, b) => a.score - b.score || a.price - b.price);
+  return L;
+}
+function savingsOf(o, all){ const g = GROUP[o.c]; const peers = all.filter(x => GROUP[x.c] === g && x.c !== 'prebook' && !x.free); if (!peers.length) return 0; return Math.max(0, Math.max(...peers.map(x => x.price)) - o.price); }
+function priceTxt(o){ if (o.free) return 'Free'; if (o.live) return money(o.price); return `${CITIES[S.city].cur}${Math.floor(o.lo)}–${Math.ceil(o.hi)}`; }
+function etaTxt(o){ const arr = fmtTime(Date.now() + o.arrive * 6e4); return o.c === 'prebook' ? `Scheduled pickup in ${o.eta} min · arrive ${arr}` : `${o.eta} min away · arrive ${arr}`; }
+function agoText(){ const s = Math.max(0, Math.round((Date.now() - S.quotedAt) / 1000)); return s < 5 ? 'Updated just now' : s < 60 ? `Updated ${s}s ago` : `Updated ${Math.floor(s / 60)} min ago`; }
+function updAgo(){ const el = $('#ago'); if (el) el.textContent = agoText(); }
+
+/* ---------- revenue ---------- */
+function revenue(){
+  const R = S.founder.rates, st = S.founder.stats;
+  let ads = 0;
+  for (const k in st.imp) ads += (st.imp[k] || 0) * (R[SLOTS[k] ? SLOTS[k].cpm : 'banner'] || 0) / 1000;
+  const clicks = st.clicks * R.cpc, refs = st.approvals * R.bounty, card = st.cardVolume * Math.max(0, R.inter - R.cashback) / 100, air = st.partnerVolume * R.commission / 100;
+  return {ads, clicks, refs, card, air, total: ads + clicks + refs + card + air};
+}
+function project(){
+  const R = S.founder.rates, J = S.founder.proj;
+  const rides = J.mau * J.rides;
+  const rows = [
+    ['Ad views', rides * (R.banner + R.native + R.wait + R.ride + R.post) / 1000],
+    ['Ad clicks', rides * 5 * (J.ctr / 100) * R.cpc],
+    ['Airport commissions', rides * (J.air / 100) * J.airFare * R.commission / 100],
+    ['Card referral fees', J.mau / 1000 * J.appr * R.bounty],
+    ['AllHail Card fees', rides * (J.card / 100) * J.fare * Math.max(0, R.inter - R.cashback) / 100]].sort((a, b) => b[1] - a[1]);
+  return {rides, rows, total: rows.reduce((s, r) => s + r[1], 0)};
+}
+
+/* ---------- map ---------- */
+const ROADS = {};
+function roads(city){
+  if (ROADS[city]) return ROADS[city];
+  const r = rng('roads' + city), v = [], h = [];
+  for (let x = -102, i = 0; x < 204; x += 6.5, i++) v.push({x: x + (r() - .5) * 2.2, major: i % 4 === 1});
+  for (let y = -102, i = 0; y < 204; y += 6.5, i++) h.push({y: y + (r() - .5) * 2.2, major: i % 4 === 2});
+  const dg = [{x1: -30, y1: 15 + r() * 40, x2: 130, y2: 40 + r() * 50}, {x1: 15 + r() * 50, y1: -30, x2: 30 + r() * 60, y2: 130}];
+  return (ROADS[city] = {v, h, dg});
+}
+function routePts(A, B){ const m = A.y + (B.y - A.y) * .5; return [A, {x: A.x, y: m}, {x: B.x, y: m}, B]; }
+function legPts(R){ return R.stage === 'ontrip' || R.stage === 'done' ? routePts(R.from, R.to) : [R.D, {x: R.D.x, y: R.from.y}, R.from]; }
+function along(pts, f){
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); seg.push(l); L += l; }
+  let t = clamp(f, 0, 1) * L;
+  for (let i = 0; i < seg.length; i++) {
+    if (seg[i] === 0 && i < seg.length - 1) continue;
+    if (t <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, t / seg[i]) : 1, a = pts[i], b = pts[i + 1]; return {x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI}; }
+    t -= seg[i];
+  }
+  const e = pts[pts.length - 1]; return {x: e.x, y: e.y, ang: 0};
+}
+const polyD = pts => 'M' + pts.map(p => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L');
+const carSVG = (p, k) => `<g id="car" transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.ang.toFixed(1)})"><rect x="${-10 * k}" y="${-5.5 * k}" width="${20 * k}" height="${11 * k}" rx="${3 * k}" class="m-car" stroke-width="${2 * k}"/><rect x="${3 * k}" y="${-4 * k}" width="${4 * k}" height="${8 * k}" rx="${1.5 * k}" class="m-carw"/></g>`;
+function mapSVG(C, k, A, B, kind, R, route, vb){
+  const g = roads(S.city);
+  let minor = '', major = '';
+  for (const l of g.v) { const s = `M${l.x.toFixed(1)} -300V400`; if (l.major) major += s; else minor += s; }
+  for (const l of g.h) { const s = `M-300 ${l.y.toFixed(1)}H400`; if (l.major) major += s; else minor += s; }
+  for (const l of g.dg) { const dx = l.x2 - l.x1, dy = l.y2 - l.y1; major += `M${(l.x1 - dx * 3).toFixed(1)} ${(l.y1 - dy * 3).toFixed(1)}L${(l.x2 + dx * 3).toFixed(1)} ${(l.y2 + dy * 3).toFixed(1)}`; }
+  let o = `<rect x="${vb.x - 5}" y="${vb.y - 5}" width="${vb.w + 10}" height="${vb.h + 10}" class="m-land"/>`;
+  o += (C.parks || []).map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 4}" class="m-park"/>`).join('');
+  o += `<path d="${minor}" class="m-road" stroke-width="${(4.5 * k).toFixed(3)}"/>`;
+  o += `<path d="${major}" class="m-road2" stroke-width="${(10 * k).toFixed(3)}"/><path d="${major}" class="m-road" stroke-width="${(7.5 * k).toFixed(3)}"/>`;
+  o += (C.water || []).map(d => `<path d="${d}" class="m-water"/>`).join('');
+  if (route) { const d = polyD(route); o += `<path d="${d}" class="m-under" stroke-width="${(11 * k).toFixed(3)}"/><path d="${d}" class="m-route" stroke-width="${(5.5 * k).toFixed(3)}"/>`; }
+  if (kind === 'track' && R && R.stage !== 'ontrip') o += `<path d="${polyD(legPts(R))}" class="m-leg" stroke-width="${(3.5 * k).toFixed(3)}" stroke-dasharray="${(2 * k).toFixed(2)} ${(7 * k).toFixed(2)}"/>`;
+  if (kind === 'home') { const r = rng('cars' + S.city + (S.adSeq % 3)); for (let i = 0; i < 6; i++) { const x = A.x + (r() - .5) * 26, y = A.y + (r() - .5) * 26, a = r() < .5 ? 0 : 90; o += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${a})"><rect x="${-6 * k}" y="${-3.5 * k}" width="${12 * k}" height="${7 * k}" rx="${2 * k}" class="m-car2" stroke-width="${1.5 * k}"/></g>`; } }
+  o += `<circle cx="${A.x}" cy="${A.y}" r="${10 * k}" class="m-pinO"/><circle cx="${A.x}" cy="${A.y}" r="${7 * k}" class="m-pinA"/><circle cx="${A.x}" cy="${A.y}" r="${2.6 * k}" class="m-pinO"/>`;
+  if (B) o += `<rect x="${B.x - 7 * k}" y="${B.y - 7 * k}" width="${14 * k}" height="${14 * k}" rx="${2 * k}" class="m-pinB" stroke-width="${2.5 * k}"/>`;
+  const lbl = (Pt, t, left) => { const right = left || Pt.x + 120 * k > vb.x + vb.w; return `<text x="${(Pt.x + (right ? -14 : 14) * k).toFixed(2)}" y="${(Pt.y + 4.5 * k).toFixed(2)}" text-anchor="${right ? 'end' : 'start'}" class="m-lbl" font-size="${(13 * k).toFixed(3)}" stroke-width="${(4 * k).toFixed(3)}">${esc(t)}</text>`; };
+  o += lbl(A, kind === 'home' ? 'You are here' : 'Pickup', kind === 'track' && R && R.D.x > A.x);
+  if (B) o += lbl(B, B.n);
+  if (kind === 'track' && R) o += carSVG(along(legPts(R), R.prog), k);
+  return o;
+}
+function drawMap(svg){
+  const bb = svg.getBoundingClientRect(), W = bb.width, H = bb.height;
+  if (!W || !H) return;
+  const kind = svg.dataset.map, C = CITIES[S.city];
+  let A, B = null, R = null, route = null, pts;
+  if (kind === 'track') { R = S.ride; if (!R) return; A = R.from; B = R.to; route = routePts(A, B); pts = [A, B, R.D]; }
+  else { A = place(S.pickup); if (kind === 'results' && S.dest) { B = place(S.dest); route = routePts(A, B); pts = [A, B]; } else pts = [A]; }
+  const pt = +(svg.dataset.padt || 30), pb = +(svg.dataset.padb || 30), px = 34;
+  const x1 = Math.min(...pts.map(p => p.x)), x2 = Math.max(...pts.map(p => p.x)), y1 = Math.min(...pts.map(p => p.y)), y2 = Math.max(...pts.map(p => p.y));
+  const w = Math.max(x2 - x1, kind === 'home' ? 30 : 12), h = Math.max(y2 - y1, kind === 'home' ? 30 : 12);
+  const aw = Math.max(40, W - 2 * px), ah = Math.max(30, H - pt - pb);
+  const k = Math.max(w / aw, h / ah), cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  const vb = {x: cx - (W / 2) * k, y: cy - (pt + ah / 2) * k, w: W * k, h: H * k};
+  svg.setAttribute('viewBox', `${vb.x.toFixed(3)} ${vb.y.toFixed(3)} ${vb.w.toFixed(3)} ${vb.h.toFixed(3)}`);
+  svg.innerHTML = mapSVG(C, k, A, B, kind, R, route, vb);
+}
+function drawMaps(){ document.querySelectorAll('svg[data-map]').forEach(drawMap); }
+
+/* ---------- shared pieces ---------- */
+const backBtn = () => `<button class="iconbtn" data-a="back" aria-label="Back">${ic('back')}</button>`;
+const top = (title, left = backBtn(), right = '') => `<header class="top">${left}<h2 class="ttl">${title}</h2>${right}</header>`;
+const topBig = title => `<header class="top big"><h1>${title}</h1></header>`;
+const closeX = () => `<button class="iconbtn" data-a="closeSheet" aria-label="Close">${ic('close')}</button>`;
+const shHead = (t, s) => `<div class="sh-head"><div><h3>${esc(t)}</h3>${s ? `<p class="sub">${esc(s)}</p>` : ''}</div>${closeX()}</div>`;
+function tabbar(){
+  const T = [['home', 'Ride', 'car'], ['activity', 'Activity', 'clock'], ['wallet', 'Wallet', 'card'], ['deals', 'Deals', 'tag'], ['profile', 'Profile', 'user']];
+  return `<nav class="tabs" aria-label="Main">${T.map(([id, l, i]) => `<button data-a="tab" data-v="${id}"${S.tab === id ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+const adMark = id => `<svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="${ADS[id].mark}"/></svg>`;
+function adHTML(id, slot, size = 'm', ctx = ''){
+  const ad = ADS[id], sl = SLOTS[slot];
+  const head = id === 'casaverde' && ctx ? `15% off near ${ctx}` : ad.head;
+  return `<button class="ad ad-${size}" data-a="ad" data-v="${id}" style="--abg:${ad.bg};--afg:${ad.fg};--aac:${ad.ac}" aria-label="Sponsored by ${esc(ad.brand)}: ${esc(head)}"><span class="admark">${adMark(id)}</span><span class="adtxt"><span class="adlbl">Sponsored · ${esc(ad.brand)}</span><b>${esc(head)}</b>${size !== 's' ? `<span class="adb">${esc(ad.body)}</span><span class="adcta">${esc(ad.cta)}</span>` : ''}</span><span class="slotTag">${esc(sl.n)} · $${S.founder.rates[sl.cpm]} CPM</span></button>`;
+}
+const resAd = () => S.quoteRev % 2 ? 'meridian' : 'northstar';
+function placeRow(p, a){
+  const m = tripM(place(S.pickup), p);
+  return `<li><button class="li" data-a="${a}" data-v="${p.id}"><span class="icw">${ic(p.ic || 'pin', 20)}</span><span class="lt"><span class="t">${esc(p.n)}</span><span class="s">${esc(p.sub)}</span></span><span class="r">${fmtDist(m.d)}</span></button></li>`;
+}
+
+/* ---------- onboarding art ---------- */
+function artRank(){
+  const rows = [['Ly', 'Lyft Wait &amp; Save', '$15.20', 1, 118], ['Ub', 'UberX', '$17.85', 0, 140], ['Wm', 'Waymo', '$20.40', 0, 160]];
+  return `<svg class="art" viewBox="0 0 320 214" aria-hidden="true">${rows.map(([m, n, p, best, bw], i) => { const y = 8 + i * 68; return `<rect x="10" y="${y}" width="300" height="58" rx="16" class="${best ? 'a-mint' : 'a-card'}"/><rect x="24" y="${y + 13}" width="32" height="32" rx="9" class="${best ? 'a-mi' : 'a-ink'}"/><text x="40" y="${y + 34}" text-anchor="middle" class="${best ? 'a-tm' : 'a-ti'}">${m}</text><text x="68" y="${y + 27}" class="${best ? 'a-nm' : 'a-n'}">${n}</text><rect x="68" y="${y + 37}" width="${bw}" height="6" rx="3" class="${best ? 'a-barm' : 'a-bar'}"/><text x="296" y="${y + 36}" text-anchor="end" class="${best ? 'a-pm' : 'a-p'}">${p}</text>`; }).join('')}</svg>`;
+}
+function artLink(){
+  const m = [['Ub', 66, 46], ['Ly', 254, 46], ['Wm', 66, 168], ['Cb', 254, 168]];
+  return `<svg class="art" viewBox="0 0 320 214" aria-hidden="true">${m.map(([, x, y]) => `<path d="M160 107L${x} ${y}" class="a-link"/>`).join('')}<rect x="122" y="69" width="76" height="76" rx="22" class="a-ink"/><rect x="140" y="89" width="40" height="8" rx="4" class="a-mint"/><rect x="140" y="103" width="28" height="8" rx="4" class="a-bgf"/><rect x="140" y="117" width="16" height="8" rx="4" class="a-bgf"/>${m.map(([t, x, y]) => `<circle cx="${x}" cy="${y}" r="27" class="a-mint"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="a-nm2">${t}</text>`).join('')}</svg>`;
+}
+function artCard(){
+  return `<svg class="art" viewBox="0 0 320 214" aria-hidden="true"><rect x="36" y="22" width="248" height="156" rx="18" class="a-cardk"/><rect x="212" y="22.75" width="38" height="154.5" class="a-mint"/><rect x="60" y="48" width="36" height="27" rx="5" class="a-chip"/><text x="60" y="124" class="a-num">•••• 4821</text><text x="60" y="154" class="a-cap">AllHail debit</text><rect x="168" y="150" width="128" height="46" rx="23" class="a-mint a-stroke"/><text x="232" y="180" text-anchor="middle" class="a-pm">+$0.12 back</text></svg>`;
+}
+const SLIDES = [
+  {h: 'Every ride app on one screen', p: 'Uber, Lyft, robotaxis, taxis and airport transfers, ranked by price and pickup time.', art: artRank},
+  {h: 'Book with your own accounts', p: 'Link each app once. AllHail books through your account, so your saved cards and rewards still apply.', art: artLink},
+  {h: 'Cash back on every ride', p: 'Pay with the free AllHail Card and get 0.5% back. Sponsored offers keep AllHail free.', art: artCard}];
+
+/* ---------- screens ---------- */
+function scrOnboard(){
+  return `<div class="scr onb"><div class="onb-top"><span class="brand">${logo(30)}<span>AllHail</span></span><button class="link" data-a="skip">Skip</button></div>
+  <div class="slides" id="slides" tabindex="0" aria-label="Introduction">${SLIDES.map((s, i) => `<section class="slide" aria-label="${i + 1} of 3">${s.art()}<h1>${s.h}</h1><p class="sub lg">${s.p}</p></section>`).join('')}</div>
+  <div class="dots">${SLIDES.map((s, i) => `<button data-a="dot" data-v="${i}" aria-label="Slide ${i + 1}"${i === S.slide ? ' aria-current="true"' : ''}><i></i></button>`).join('')}</div>
+  <div class="cta"><button class="btn full" data-a="next" id="nextBtn">${S.slide < 2 ? 'Next' : 'Get started'}</button></div></div>`;
+}
+function scrSignin(){
+  return `<div class="scr signin"><main class="body" data-scr="signin"><span class="brand">${logo(34)}<span>AllHail</span></span>
+  <h1>Sign in</h1><p class="sub lg mt8">One account for every ride app.</p>
+  <form id="fSignin" novalidate><label class="lab" for="siEmail">Email</label><input class="inp" id="siEmail" type="email" inputmode="email" autocomplete="off" placeholder="you@example.com">
+  <label class="lab" for="siPass">Password</label><div class="pw"><input class="inp" id="siPass" type="password" autocomplete="off" placeholder="At least 6 characters"><button type="button" data-a="togglePw">Show</button></div>
+  <p class="err" id="siErr" role="alert"></p><button class="btn full" type="submit">Sign in</button></form>
+  <div class="or">or</div><button class="btn mint full" data-a="demoSignin">Use the demo account</button>
+  <p class="fine">Demo: any email and a password of 6 or more characters work. Nothing you type leaves this page.</p></main></div>`;
+}
+function provRow(pid){
+  const pr = P[pid], on = !!S.linked[pid];
+  const right = pr.how === 'partner' ? `<span class="tag">Partner</span>` : on ? `<button class="chip on" data-a="unlinkAsk" data-v="${pid}" aria-label="${esc(pr.n)} is linked. Tap to unlink.">${ic('check', 16)} Linked</button>` : `<button class="chip" data-a="connect" data-v="${pid}">Link</button>`;
+  return `<li class="prow2"><span class="mono">${pr.m}</span><div class="pt"><b>${esc(pr.n)}</b><span>${esc(pr.kind)} · ${esc(HOW[pr.how].label)}</span></div>${right}</li>`;
+}
+function scrLinks(onb){
+  const C = CITIES[S.city], here = C.prov, other = Object.keys(P).filter(p => !here.includes(p)), n = linkedCount();
+  return `<div class="scr">${onb ? `<header class="top"><span class="brand sm" style="padding-left:8px">${logo(24)}<span>AllHail</span></span></header>` : top('Linked ride apps')}
+  <main class="body" data-scr="${S.screen}"><div class="pad">${onb ? `<h1 class="mt">Link your ride apps</h1>` : ''}
+  <p class="sub lg mt8">Linked apps show live prices and book inside AllHail. Apps you skip show estimates.</p>
+  <div class="rowx"><h4>In ${esc(C.n)}</h4><button class="link sm" data-a="linkAll">Link all</button></div>
+  <ul class="plist">${here.map(provRow).join('')}</ul>
+  <details class="more"><summary>Apps in other cities (${other.length})</summary><ul class="plist">${other.map(provRow).join('')}</ul></details>
+  <p class="fine">Demo mode: linking is simulated and never asks for a password.</p></div></main>
+  ${onb ? `<div class="cta"><button class="btn full" data-a="linkDone">${n ? `Continue with ${n} linked` : 'Continue without linking'}</button></div>` : ''}</div>`;
+}
+function recents(){
+  const C = CITIES[S.city], seen = new Set(), out = [];
+  for (const h of S.history) { if (out.length >= 3) break; if (h.city !== S.city) continue; const p = C.places.find(x => x.n === h.to); if (p && !seen.has(p.id) && p.id !== S.pickup) { seen.add(p.id); out.push(p); } }
+  for (const p of C.places) { if (out.length >= 3) break; if (!seen.has(p.id) && !p.air && p.id !== 'home' && p.id !== 'work' && p.id !== S.pickup) { seen.add(p.id); out.push(p); } }
+  return out;
+}
+function scrHome(){
+  const C = CITIES[S.city], A = place(S.pickup), n = linkedCount(), t = cityProv().length;
+  const air = C.places.find(p => p.air);
+  return `<div class="scr home"><div class="map map-home"><svg data-map="home" data-padt="80" data-padb="50" role="img" aria-label="Map of ${esc(C.n)} around your pickup"></svg>
+  <div class="mapbar"><button class="chip-lg" data-a="city" aria-label="Change city, now ${esc(C.n)}">${ic('pin', 18)}<span>${esc(C.n)}</span>${ic('chev', 16)}</button><button class="avatar" data-a="tab" data-v="profile" aria-label="Profile">${esc(initials())}</button></div></div>
+  <main class="body panel" data-scr="home">
+  <button class="where" data-a="openSearch">${ic('search')}<span>Where to?</span><span class="now">${ic('clock', 16)} Now</span></button>
+  <div class="quick">${[[air.id, 'Airport', 'plane'], ['home', 'Home', 'home'], ['work', 'Work', 'work']].map(([id, l, i]) => `<button class="chip" data-a="quick" data-v="${id}">${ic(i, 18)}${l}</button>`).join('')}</div>
+  <button class="linkline" data-a="links">${ic('link', 20)}<span>${n} of ${t} ride apps linked. Link more for live prices.</span>${ic('chev', 18)}</button>
+  <h4>Pickup</h4><button class="li" data-a="openSearch" data-v="from"><span class="icw">${ic('pin', 20)}</span><span class="lt"><span class="t">${esc(A.n)}</span><span class="s">${esc(A.sub)}</span></span><span class="r">Change</span></button>
+  <h4>Recent</h4><ul class="list">${recents().map(p => placeRow(p, 'quick')).join('')}</ul>
+  ${adHTML(S.prefs.personalAds ? HOME_ADS[S.adSeq % HOME_ADS.length] : 'nimbus', 'home_banner')}
+  </main>${tabbar()}</div>`;
+}
+function searchList(){
+  const C = CITIES[S.city], q = S.query.trim().toLowerCase();
+  let L = C.places.filter(p => !q || (p.n + ' ' + p.sub).toLowerCase().includes(q));
+  if (S.smode === 'to') L = L.filter(p => p.id !== S.pickup);
+  else L = L.filter(p => p.id !== S.dest);
+  const here = S.smode === 'from' && S.pickup !== 'here' && (!q || 'current location'.includes(q)) ? `<li><button class="li" data-a="pickPlace" data-v="here"><span class="icw">${ic('pin', 20)}</span><span class="lt"><span class="t">Current location</span><span class="s">${esc(C.start.n)}</span></span></button></li>` : '';
+  if (!L.length && !here) return `<div class="empty"><b>No matches in ${esc(C.n)}</b><span>Try "airport" or a landmark, or change city.</span><button class="chip" data-a="city">${ic('globe', 18)} Change city</button></div>`;
+  return `<ul class="list pad">${here}${L.map(p => placeRow(p, 'pickPlace')).join('')}</ul>`;
+}
+function scrSearch(){
+  const A = place(S.pickup), fm = S.smode === 'from';
+  return `<div class="scr"><header class="top col"><div class="rowx">${backBtn()}<h2 class="ttl">${fm ? 'Choose pickup' : 'Where to?'}</h2></div>
+  <div class="fields"><button class="fld${fm ? ' on' : ''}" data-a="fromMode"><i class="dot"></i><span class="lt"><span class="s">From</span><span class="t">${esc(A.n)}</span></span><span class="r">${fm ? 'Cancel' : 'Change'}</span></button>
+  <label class="fld" for="q"><i class="sq"></i><input id="q" type="search" placeholder="${fm ? 'Search pickup spot' : 'Search destination'}" value="${esc(S.query)}" autocomplete="off" enterkeyhint="search" aria-label="${fm ? 'Search pickup spot' : 'Search destination'}"></label></div></header>
+  <main class="body" data-scr="search"><div id="sList">${searchList()}</div></main></div>`;
+}
+function tags(o, b, hero){
+  const t = [];
+  t.push(o.live ? `<span class="tag live">${o.pr.how === 'partner' ? 'Partner' : 'Live'}</span>` : `<span class="tag">Estimate</span>`);
+  const k = hero ? 'dark' : 'mint';
+  if (!hero && o.key === b.best && S.sort !== 'best') t.push(`<span class="tag ${k}">Best pick</span>`);
+  if (o.key === b.cheap && S.sort !== 'cheap') t.push(`<span class="tag ${k}">Cheapest</span>`);
+  if (o.key === b.fast && S.sort !== 'fast') t.push(`<span class="tag ${k}">Fastest</span>`);
+  if (o.c === 'robotaxi') t.push(`<span class="tag">Robotaxi</span>`);
+  if (o.c === 'taxi') t.push(`<span class="tag">Taxi</span>`);
+  if (o.c === 'prebook') t.push(`<span class="tag">Pre-book</span>`);
+  if (o.surge > 1) t.push(`<span class="tag surge">${o.surge}× busy</span>`);
+  if (o.free) t.push(`<span class="tag ${k}">Early rider</span>`);
+  if (S.dropped === o.key) t.push(`<span class="tag ${k}">Price dropped</span>`);
+  return t.join('');
+}
+function heroRow(o, b, all){
+  const lbl = S.sort === 'cheap' ? 'Cheapest' : S.sort === 'fast' ? 'Fastest' : 'Best pick', sv = savingsOf(o, all);
+  return `<button class="hero" data-a="opt" data-v="${o.key}"><span class="hrow"><span class="tag dark">${lbl}</span>${tags(o, b, true)}</span>
+  <span class="hmain"><span class="mono">${o.pr.m}</span><span class="lt"><span class="t">${esc(o.p.n)}</span><span class="s">${esc(o.pr.n)} · ${o.p.s} seats</span></span><span class="big">${priceTxt(o)}</span></span>
+  <span class="hline">${etaTxt(o)}</span>${sv >= .5 ? `<span class="hsave">${ic('coin', 18)} ${money(sv)} less than the priciest comparable ride</span>` : ''}</button>`;
+}
+function optRow(o, maxP, b){
+  const w = o.free ? 2 : Math.max(4, o.price / maxP * 100);
+  return `<button class="opt" data-a="opt" data-v="${o.key}"><span class="mono">${o.pr.m}</span><span class="mid"><span class="nm">${esc(o.p.n)}</span><span class="ln">${etaTxt(o)}</span><span class="tg">${tags(o, b, false)}</span><span class="bar"><i style="width:${w.toFixed(1)}%"></i></span></span><span class="pr"><span class="price">${priceTxt(o)}</span><span class="ln">${o.p.s} ${o.p.s === 1 ? 'seat' : 'seats'}</span></span></button>`;
+}
+function resList(q){
+  const L = ranked(q.shown, S.sort);
+  if (!L.length) return q.hiddenSurge || q.hiddenEst || !S.prefs.robotaxi || !S.prefs.taxi ? `<div class="empty"><b>Your settings hide every ride here</b><span>${[q.hiddenSurge ? `${q.hiddenSurge} busy-priced` : '', q.hiddenEst ? `${q.hiddenEst} estimates` : ''].filter(Boolean).join(' and ') || 'Some ride types'} are hidden by your ride preferences.</span><button class="chip" data-a="tab" data-v="profile">Change preferences</button></div>` : `<div class="empty"><b>No rides match this filter</b><span>Try another ride type.</span><button class="chip" data-a="filter" data-v="all">Show all rides</button></div>`;
+  const all = q.all;
+  const cheap = all.reduce((m, o) => o.price < m.price ? o : m, all[0]).key;
+  const fl = all.filter(o => o.c !== 'prebook'), fast = fl.length ? fl.reduce((m, o) => o.arrive < m.arrive ? o : m, fl[0]).key : '';
+  const best = ranked(all, 'best')[0].key, b = {cheap, fast, best};
+  const maxP = Math.max(...L.map(o => o.price), 1), apps = new Set(q.shown.map(o => o.pid)).size;
+  const unl = [...new Set(q.shown.filter(o => !o.live).map(o => o.pr.n))];
+  let h = `<div class="meta"><span>${q.shown.length} ${q.shown.length === 1 ? 'ride' : 'rides'} from ${apps} ${apps === 1 ? 'app' : 'apps'} · ${fmtDist(q.d)} · ${q.dur} min</span><button class="upd" data-a="refresh">${ic('refresh', 16)}<span id="ago">${agoText()}</span></button></div>`;
+  if (q.hiddenSurge || q.hiddenEst) h += `<p class="hid">${[q.hiddenSurge ? `${q.hiddenSurge} busy-priced hidden` : '', q.hiddenEst ? `${q.hiddenEst} estimates hidden` : ''].filter(Boolean).join(' · ')}. <button class="link sm" data-a="tab" data-v="profile">Change</button></p>`;
+  L.forEach((o, i) => { h += i === 0 ? heroRow(o, b, all) : optRow(o, maxP, b); if (i === 1) h += `<div class="adwrap">${adHTML(resAd(), 'results_native')}</div>`; });
+  if (L.length < 2) h += `<div class="adwrap">${adHTML(resAd(), 'results_native')}</div>`;
+  if (unl.length) h += `<button class="nudge" data-a="links">${ic('link', 20)}<span><b>Link ${esc(listJoin(unl))}</b><span>See your live price instead of an estimate.</span></span>${ic('chev', 18)}</button>`;
+  return h + `<p class="fine pad">Sample prices for this demo. Sponsored cards never change the order.</p>`;
+}
+function scrResults(){
+  if (!S.dest) return scrHome();
+  const q = visibleQuotes(), chips = ['all', ...CLS_ORDER.filter(c => q.classes.includes(c))];
+  return `<div class="scr res"><header class="top">${backBtn()}<button class="route" data-a="openSearch" aria-label="Change trip"><span class="r1"><i class="dot"></i><span>${esc(q.A.n)}</span></span><span class="r2"><i class="sq"></i><span>${esc(q.B.n)}</span></span></button><button class="iconbtn" data-a="alert" aria-label="Set a price alert">${ic('bell')}</button></header>
+  <div class="map map-res"><svg data-map="results" data-padt="22" data-padb="22" role="img" aria-label="Route map"></svg></div>
+  <div class="resbar"><div class="seg" role="tablist" aria-label="Sort rides">${[['best', 'Best'], ['cheap', 'Cheapest'], ['fast', 'Fastest']].map(([k, l]) => `<button role="tab" aria-selected="${S.sort === k}" data-a="sort" data-v="${k}">${l}</button>`).join('')}</div>
+  ${S.sort === 'best' ? `<label class="bal" for="bal"><span>Faster</span><input id="bal" type="range" min="0" max="100" step="5" value="${Math.round(S.prefs.balance * 100)}"><span>Cheaper</span></label>` : ''}
+  <div class="chips" role="group" aria-label="Ride types">${chips.map(c => `<button class="chip" aria-pressed="${S.filter === c}" data-a="filter" data-v="${c}">${c === 'all' ? 'All rides' : CLS[c]}</button>`).join('')}</div></div>
+  <main class="body" data-scr="results"><div id="resList">${resList(q)}</div></main></div>`;
+}
+function scrBooking(){
+  const R = S.ride; if (!R) return scrHome();
+  const pr = P[R.pid];
+  const steps = [pr.how === 'web' ? `Opening your ${pr.n} session` : pr.how === 'partner' ? `Contacting ${pr.n}` : `Connecting to ${pr.n}`, R.price ? `Confirming ${money(R.price, R.city)}` : 'Confirming your free ride', `Requesting ${R.prodN}`, R.av ? 'Assigning a car' : 'Finding your driver'];
+  return `<div class="scr">${top('Booking', '')}<main class="body" data-scr="booking"><div class="bk"><div class="spinner" aria-hidden="true"></div>
+  <h2>${esc(R.prodN)}</h2><p class="sub">${esc(R.from.n)} to ${esc(R.to.n)}</p>
+  <ol class="steps">${steps.map((s, i) => `<li class="${i < R.step ? 'ok' : i === R.step ? 'cur' : ''}"><span class="b">${i < R.step ? ic('check', 14) : ''}</span>${esc(s)}</li>`).join('')}</ol>
+  <p class="fine">${pr.how === 'web' ? `In the real app this runs in your own ${esc(pr.n)} session inside AllHail.` : pr.how === 'partner' ? `Booked through ${esc(pr.n)}'s partner system.` : `On iPhone, this step opens the ${esc(pr.n)} app.`}</p>
+  <button class="btn ghost" data-a="cancelBooking">Cancel</button></div></main></div>`;
+}
+function stageText(R){
+  const pr = P[R.pid], first = R.drv ? R.drv.n.split(' ')[0] : '';
+  if (R.stage === 'arriving') { const m = Math.max(1, Math.ceil(R.eta * (1 - R.prog))); return {t: R.av ? `Your ${pr.n} is ${m} min away` : `${first} is ${m} min away`, s: R.av ? `${R.veh.car} · ${R.veh.id}` : `${R.drv.color} ${R.drv.car} · ${R.drv.plate}`, pct: R.prog * 35}; }
+  if (R.stage === 'arrived') return {t: R.av ? `Your ${pr.n} is here` : `${first} has arrived`, s: R.av ? 'Unlock the doors and hop in' : `Look for the ${R.drv.color.toLowerCase()} ${R.drv.car}`, pct: 38};
+  const m = Math.max(1, Math.ceil(R.dur * (1 - R.prog)));
+  return {t: `Arriving at ${fmtTime(Date.now() + m * 6e4)}`, s: `${m} min to ${R.to.n}`, pct: 40 + R.prog * 60};
+}
+function scrTrack(){
+  const R = S.ride; if (!R) return scrHome();
+  const pr = P[R.pid], s = stageText(R), onTrip = R.stage === 'ontrip';
+  const ad = onTrip ? adHTML(S.prefs.personalAds ? 'casaverde' : 'parkway', 'in_ride', 'm', R.to.n) : adHTML('nimbus', 'wait_screen');
+  const who = R.av ? `<div class="drv"><span class="av">${esc(pr.m)}</span><div class="lt"><span class="t">${esc(R.veh.car)}</span><span class="s">Robotaxi · ${esc(R.veh.id)}</span></div><span class="plate">${esc(R.veh.plate)}</span></div>`
+    : `<div class="drv"><span class="av">${esc(initialsOf(R.drv.n))}</span><div class="lt"><span class="t">${esc(R.drv.n)}<span class="rt">${ic('star', 14)} ${R.drv.rating}</span></span><span class="s">${esc(R.drv.color)} ${esc(R.drv.car)} · ${R.drv.trips.toLocaleString()} trips</span></div><span class="plate">${esc(R.drv.plate)}</span></div>`;
+  return `<div class="scr trk"><div class="map map-trk"><svg data-map="track" data-padt="70" data-padb="40" role="img" aria-label="Live map of your ride"></svg><div class="mapbar"><span class="chip-lg static">${esc(R.prodN.startsWith(pr.n) ? R.prodN : `${pr.n} · ${R.prodN}`)}</span></div></div>
+  <main class="body panel" data-scr="tracking"><div class="trk-h"><div class="lt"><h2 id="trkT">${esc(s.t)}</h2><p class="sub" id="trkS">${esc(s.s)}</p></div><span class="price">${R.price ? money(R.price, R.city) : 'Free'}</span></div>
+  <div class="prog" aria-hidden="true"><i id="trkBar" style="width:${s.pct.toFixed(1)}%"></i></div>${who}
+  <div class="acts"><button class="act" data-a="msg">${ic(R.av ? 'car' : 'msg')}<span>${R.av ? 'Car controls' : 'Message'}</span></button><button class="act" data-a="share">${ic('share')}<span>Share trip</span></button><button class="act" data-a="safety">${ic('shield')}<span>Safety</span></button>${onTrip ? `<button class="act" data-a="help">${ic('info')}<span>Get help</span></button>` : `<button class="act" data-a="cancelRide">${ic('close')}<span>Cancel</span></button>`}</div>
+  ${ad}<button class="btn ghost full" data-a="skipAhead">${ic('bolt', 18)} Demo: skip ahead</button>
+  <p class="fine">Paying with ${R.pay === 'card' ? 'AllHail Card ••4821' : `your card saved in ${esc(pr.n)}`}.</p></main></div>`;
+}
+function scrDone(){
+  const R = S.ride; if (!R) return scrHome();
+  const pr = P[R.pid], cb = R.pay === 'card' ? R.price * S.founder.rates.cashback / 100 : 0;
+  const tips = CITIES[R.city].cur === 'MX$' ? [0, 20, 30, 50] : [0, 2, 3, 5];
+  return `<div class="scr done"><main class="body" data-scr="complete"><div class="done-hero"><span class="check">${ic('check', 28)}</span><h1>You've arrived</h1><p>${esc(R.to.n)} · ${fmtTime(Date.now())}</p></div>
+  <div class="pad"><div class="receipt"><div class="rrow"><span>${esc(R.prodN)}</span><b>${R.price ? money(R.price, R.city) : 'Free'}</b></div><div class="rrow"><span>Trip</span><span>${fmtDistC(R.d, R.city)} · ${R.dur} min</span></div><div class="rrow"><span>Paid with</span><span>${R.pay === 'card' ? 'AllHail Card ••4821' : `Card in ${esc(pr.n)}`}</span></div>${cb ? `<div class="rrow"><span>Cash back</span><b class="good">+${money(cb, R.city)}</b></div>` : ''}${R.tip ? `<div class="rrow"><span>Tip</span><span>${money(R.tip, R.city)}</span></div>` : ''}</div>
+  ${R.saved >= .5 ? `<div class="savebox"><b>${money(R.saved, R.city)}</b><span>saved compared with the priciest comparable ride</span></div>` : ''}
+  <h4>${R.av ? 'Rate your ride' : `Rate ${esc(R.drv.n.split(' ')[0])}`}</h4><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button class="star" aria-pressed="${(R.rate || 0) >= n}" data-a="rate" data-v="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">${ic('star', 24)}</button>`).join('')}</div>
+  ${R.av ? '' : `<h4>Add a tip</h4><div class="chips wrap">${tips.map(n => `<button class="chip" aria-pressed="${(R.tip || 0) === n}" data-a="tip" data-v="${n}">${n ? money(n, R.city).replace(/\.00$/, '') : 'No tip'}</button>`).join('')}</div>`}
+  ${adHTML(!S.prefs.personalAds ? 'lumen' : R.to.air ? 'tern' : 'parkway', 'post_ride')}
+  <button class="btn full mt" data-a="done">Done</button><p class="fine">Sample receipt for this demo.</p></div></main></div>`;
+}
+function scrActivity(){
+  const cut = Date.now() - 30 * 864e5, H = S.history.filter(h => h.t >= cut);
+  const saved = H.reduce((s, h) => s + h.saved * FX[CITIES[h.city].cur], 0), cb = H.reduce((s, h) => s + (h.cb || 0), 0);
+  const up = S.reservations.filter(r => r.t > Date.now() - 36e5);
+  return `<div class="scr">${topBig('Activity')}<main class="body" data-scr="activity"><div class="pad">
+  <div class="stats"><div class="stat mint"><b>${usd(saved)}</b><span>Saved in 30 days</span></div><div class="stat"><b>${H.length}</b><span>Rides</span></div><div class="stat"><b>${usd(cb)}</b><span>Cash back</span></div></div>
+  ${up.length ? `<h4>Upcoming</h4><ul class="list">${up.map(r => `<li><button class="li" data-a="resv" data-v="${r.id}"><span class="icw">${ic('plane', 20)}</span><span class="lt"><span class="t">${esc(r.to)}</span><span class="s">${fmtDay(r.t)}, ${fmtTime(r.t)} · ${esc(P[r.pid].n)}</span></span><span class="r">${money(r.price, r.city)}</span></button></li>`).join('')}</ul>` : ''}
+  <h4>Past rides</h4>${S.history.length ? `<ul class="list">${S.history.map(h => `<li><button class="li" data-a="receipt" data-v="${h.id}"><span class="mono sm">${P[h.pid].m}</span><span class="lt"><span class="t">${esc(h.to)}</span><span class="s">${fmtDay(h.t)} · ${esc(h.prod)}</span></span><span class="r2"><b>${h.price ? money(h.price, h.city) : 'Free'}</b>${h.saved >= .5 ? `<span class="good">Saved ${money(h.saved, h.city)}</span>` : ''}</span></button></li>`).join('')}</ul>` : `<div class="empty"><b>No rides yet</b><span>Your trips show up here.</span></div>`}
+  <p class="fine">Sample history for this demo.</p></div></main>${tabbar()}</div>`;
+}
+function scrWallet(){
+  const W = S.wallet, tx = S.history.filter(h => h.card).slice(0, 8);
+  return `<div class="scr">${topBig('Wallet')}<main class="body" data-scr="wallet"><div class="pad">
+  <div class="cardv${W.frozen ? ' frozen' : ''}"><i class="stripe"></i><div class="cv-top"><span class="brand sm inv">${logo(22)}<span>AllHail</span></span><span class="cv-k">Debit</span></div><div class="cv-num">${W.show ? 'DEMO 0000 0000 4821' : '•••• •••• •••• 4821'}</div><div class="cv-bot"><span>${esc(S.user.name)}</span><span>${W.show ? 'Exp 08/29 · CVV 318' : 'Exp ••/••'}</span></div>${W.frozen ? '<span class="cv-fz">Frozen</span>' : ''}</div>
+  <div class="grid2 mt12"><button class="btn ghost" data-a="cardShow">${ic('eye', 18)} ${W.show ? 'Hide details' : 'Show details'}</button><button class="btn ghost" data-a="freeze">${ic('lock', 18)} ${W.frozen ? 'Unfreeze' : 'Freeze'}</button></div>
+  <div class="balance"><div><span class="sub">Cash back balance</span><b>${usd(W.balance)}</b></div><button class="btn mint" data-a="cashout"${W.balance < .01 ? ' disabled' : ''}>Cash out</button></div>
+  <h4>Use your card in ride apps</h4><ul class="plist">${cityProv().map(pid => `<li class="prow2"><span class="mono">${P[pid].m}</span><div class="pt"><b>${esc(P[pid].n)}</b><span>${W.added[pid] ? 'AllHail Card is your payment method' : 'Add once and earn on every ride'}</span></div>${W.added[pid] ? `<span class="tag live">Added</span>` : `<button class="chip" data-a="addCard" data-v="${pid}">Add</button>`}</li>`).join('')}</ul>
+  <div class="explain"><b>How the card stays free</b><p>Ride apps pay a small card fee on every purchase. AllHail keeps part of it and gives you ${S.founder.rates.cashback}% back.</p></div>
+  <h4>Recent card activity</h4><ul class="list">${tx.map(h => `<li><div class="li static"><span class="mono sm">${P[h.pid].m}</span><span class="lt"><span class="t">${esc(h.to)}</span><span class="s">${fmtDay(h.t)} · ${esc(P[h.pid].n)}</span></span><span class="r2"><b>${money(h.price, h.city)}</b><span class="good">+${usd(h.cb)}</span></span></div></li>`).join('')}</ul>
+  <p class="fine">Sample card for this demo. No real card is issued.</p></div></main>${tabbar()}</div>`;
+}
+function scrDeals(){
+  return `<div class="scr">${topBig('Deals')}<main class="body" data-scr="deals"><div class="pad">
+  <p class="sub lg">Sponsored offers picked for your rides. They never change how rides are ranked.</p>
+  ${DEALS.map(([g, ids]) => `<h4>${g}</h4>${ids.map(id => adHTML(id, 'deals_feed', 'l')).join('')}`).join('')}
+  <button class="link sm mt8" data-a="whyAds">Why am I seeing these?</button><p class="fine">All advertisers here are fictional.</p></div></main>${tabbar()}</div>`;
+}
+const swP = (k, l) => `<button class="sw" role="switch" aria-checked="${!!S.prefs[k]}" data-a="pref" data-v="${k}"><span>${l}</span><i></i></button>`;
+function scrProfile(){
+  const C = CITIES[S.city], pr = S.prefs;
+  return `<div class="scr">${topBig('Profile')}<main class="body" data-scr="profile"><div class="pad">
+  <div class="me"><span class="avatar lg">${esc(initials())}</span><div class="lt"><span class="t">${esc(S.user.name)}</span><span class="s">${esc(S.user.email)}</span></div><button class="chip" data-a="editName">Edit</button></div>
+  <h4>Ride apps</h4><div class="group"><button class="rowbtn" data-a="links">${ic('link')}<span>Linked ride apps</span><span class="r">${linkedCount()} of ${cityProv().length}${ic('chev', 18)}</span></button><button class="rowbtn" data-a="city">${ic('globe')}<span>City</span><span class="r">${esc(C.n)}${ic('chev', 18)}</span></button><button class="rowbtn" data-a="coverage">${ic('info')}<span>Coverage and how linking works</span><span class="r">${ic('chev', 18)}</span></button></div>
+  <h4>Ride preferences</h4><div class="group"><div class="rowbtn nob"><span>Sort by</span><div class="seg sm">${[['best', 'Best'], ['cheap', 'Cheapest'], ['fast', 'Fastest']].map(([k, l]) => `<button aria-pressed="${pr.sort === k}" data-a="defSort" data-v="${k}">${l}</button>`).join('')}</div></div>${swP('robotaxi', 'Include robotaxis')}${swP('taxi', 'Include taxis')}${swP('avoidSurge', 'Hide busy-priced rides')}${swP('hideEst', 'Only show live prices')}${swP('alerts', 'Price drop alerts')}</div>
+  <h4>Ads</h4><div class="group">${swP('personalAds', 'Personalized ads')}<button class="rowbtn" data-a="whyAds">${ic('info')}<span>Why you see ads</span><span class="r">${ic('chev', 18)}</span></button></div>
+  <h4>Founder tools</h4><div class="group"><button class="sw" role="switch" aria-checked="${S.founder.on}" data-a="founder"><span>Founder view: ad slots and revenue model</span><i></i></button>${S.founder.on ? `<button class="sw" role="switch" aria-checked="${S.founder.outlines}" data-a="outlines"><span>Outline ad slots</span><i></i></button><button class="rowbtn" data-a="openFounder">${ic('chart')}<span>Revenue model</span><span class="r">${usd(revenue().total)}${ic('chev', 18)}</span></button>` : ''}</div>
+  <h4>Demo</h4><div class="group"><button class="rowbtn" data-a="restart">${ic('refresh')}<span>Replay onboarding</span></button><button class="rowbtn" data-a="resetAsk">${ic('close')}<span>Reset demo data</span></button><button class="rowbtn" data-a="signoutAsk">${ic('out')}<span>Sign out</span></button></div>
+  <p class="fine">AllHail demo with sample data only. No real accounts, cards or bookings.</p></div></main>${tabbar()}</div>`;
+}
+function scrCoverage(){
+  const cc = CITIES[S.covCity] ? S.covCity : S.city, C = CITIES[cc];
+  return `<div class="scr">${top('Coverage')}<main class="body" data-scr="coverage"><div class="pad"><p class="sub lg mt8">How AllHail gets prices from each app, city by city.</p>
+  <div class="chips mt12">${Object.keys(CITIES).map(k => `<button class="chip" aria-pressed="${k === cc}" data-a="covCity" data-v="${k}">${esc(CITIES[k].n)}</button>`).join('')}</div>
+  <ul class="plist">${C.prov.map(pid => { const pr = P[pid], n = NOTE[pid] ? (NOTE[pid][cc] || NOTE[pid]._ || '') : ''; return `<li class="prow2 top"><span class="mono">${pr.m}</span><div class="pt"><b>${esc(pr.n)}</b><span>${esc(pr.kind)} · ${esc(HOW[pr.how].label)}</span>${n ? `<span class="nt">${esc(n)}</span>` : ''}</div></li>`; }).join('')}</ul>
+  <div class="explain"><b>Three ways AllHail connects</b><p><b>Your login:</b> the app's own sign-in opens inside AllHail, for live prices and in-app booking.</p><p><b>On your phone:</b> on Android, AllHail reads the price the app shows you. On iPhone it shows an estimate and opens the app.</p><p><b>Partner:</b> official booking systems that pay AllHail a commission.</p></div>
+  <p class="fine">Availability reflects public announcements as of December 2026. Prices in this demo are samples.</p></div></main></div>`;
+}
+
+/* ---------- sheets ---------- */
+function shConnect(){
+  const sh = S.sheet, pr = P[sh.pid];
+  return `<div class="sh-head"><span class="mono">${pr.m}</span><div><h3>Link ${esc(pr.n)}</h3><p class="sub">${esc(pr.kind)} · ${esc(HOW[pr.how].label)}</p></div>${closeX()}</div>
+  <ol class="bul">${HOW[pr.how].steps(pr.n).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  <p class="note">${ic('lock', 18)} Demo mode: nothing is sent and no password is asked for.</p>
+  <div class="sh-cta"><button class="btn full ${sh.st === 'done' ? 'mint' : ''}" data-a="doConnect" data-v="${sh.pid}"${sh.st !== 'idle' ? ' disabled' : ''}>${sh.st === 'busy' ? 'Connecting…' : sh.st === 'done' ? `${ic('check', 18)} ${esc(pr.n)} linked` : 'Simulate secure sign-in'}</button></div>`;
+}
+function shOpt(){
+  const q = visibleQuotes(), o = q.all.find(x => x.key === S.sheet.key);
+  if (!o) return shHead('Ride no longer available', 'Prices changed. Pick another ride.');
+  const pr = o.pr, cb = o.price * S.founder.rates.cashback / 100, k = o.free ? 0 : o.price / (o.raw * o.surge);
+  const lines = o.free ? [['Early-rider fare', 0]] : o.c === 'prebook' ? [['Flat transfer fare', o.price], ['Flight tracking and waiting time', 0]]
+    : [['Base fare', k * o.p.p[0]], [`Distance (${fmtDist(o.d)})`, k * o.p.p[1] * o.d], [`Time (${o.dur} min)`, k * o.p.p[2] * o.dur], ['Booking fee', k * o.p.p[3]]].concat(o.raw > o.sum ? [['Minimum fare top-up', k * (o.raw - o.sum)]] : [], o.surge > 1 ? [[`Busy pricing (${o.surge}×)`, k * o.raw * (o.surge - 1)]] : []);
+  const can = pr.how === 'partner' || S.linked[o.pid];
+  const pri = o.c === 'prebook' ? `Reserve · ${priceTxt(o)}` : can ? `Book ${o.p.n} · ${priceTxt(o)}` : `Link ${pr.n} to book`;
+  return `<div class="sh-head"><span class="mono">${pr.m}</span><div><h3>${esc(o.p.n)}</h3><p class="sub">${esc(pr.n)} · ${CLS[o.c]} · ${o.p.s} ${o.p.s === 1 ? 'seat' : 'seats'}</p></div>${closeX()}</div>
+  <div class="bigp"><span class="price xl">${priceTxt(o)}</span><span class="tg">${tags(o, {}, false)}</span></div>
+  ${!o.live ? `<p class="note">${ic('info', 18)} This is an estimate. Link ${esc(pr.n)} to see your exact price.</p>` : ''}
+  <dl class="facts"><div><dt>Pickup</dt><dd>${o.eta} min</dd></div><div><dt>Arrive by</dt><dd>${fmtTime(Date.now() + o.arrive * 6e4)}</dd></div><div><dt>Trip</dt><dd>${fmtDist(o.d)}</dd></div></dl>
+  ${o.p.note ? `<p class="note">${ic('info', 18)} ${esc(o.p.note)}</p>` : ''}
+  <details class="brk"><summary>Fare breakdown${o.live ? '' : ' (estimate)'}</summary><dl>${lines.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${v ? money(v) : 'Included'}</dd></div>`).join('')}<div class="tot"><dt>Total</dt><dd>${priceTxt(o)}</dd></div></dl></details>
+  ${o.free ? '' : `<h4>Pay with</h4><div class="pay" role="radiogroup" aria-label="Payment"><button role="radio" aria-checked="${S.pay === 'card'}" data-a="pay" data-v="card">${ic('card')}<span class="lt"><span class="t">AllHail Card ••4821</span><span class="s good">${money(cb)} back on this ride</span></span><i class="rd"></i></button><button role="radio" aria-checked="${S.pay === 'app'}" data-a="pay" data-v="app">${ic('card')}<span class="lt"><span class="t">Card saved in ${esc(pr.n)}</span><span class="s">No cash back</span></span><i class="rd"></i></button></div>${adHTML('northstar', 'detail_card', 's')}`}
+  ${pr.how === 'app' ? `<p class="note">${ic('phone', 18)} On Android this books inside AllHail. On iPhone, AllHail opens ${esc(pr.n)} with your trip filled in.</p>` : ''}
+  <div class="sh-cta"><button class="btn full${can ? '' : ' mint'}" data-a="book">${can ? '' : ic('link', 18)}${esc(pri)}</button>${pr.how !== 'partner' ? `<button class="btn ghost full" data-a="openApp" data-v="${o.pid}">Open ${esc(pr.n)} app instead</button>` : ''}</div>`;
+}
+function shPrebook(){
+  const sh = S.sheet, q = visibleQuotes(), o = q.all.find(x => x.key === sh.key);
+  if (!o) return shHead('Ride no longer available', '');
+  const per = o.p.id === 'shuttle', cap = per ? 6 : o.p.s, total = per ? o.price * sh.pax : o.price;
+  return `<div class="sh-head"><span class="mono">${o.pr.m}</span><div><h3>Reserve ${esc(o.p.n)}</h3><p class="sub">${esc(o.pr.n)} · official partner</p></div>${closeX()}</div>
+  <h4>Pickup time</h4><div class="seg" role="tablist" aria-label="Pickup time">${[30, 60, 120].map(m => `<button role="tab" aria-selected="${sh.when === m}" data-a="pbWhen" data-v="${m}">${m < 60 ? 'In 30 min' : `In ${m / 60} hr`}</button>`).join('')}</div>
+  <h4>Passengers</h4><div class="stepper"><button class="iconbtn" data-a="pax" data-v="-1" aria-label="Fewer passengers"${sh.pax <= 1 ? ' disabled' : ''}>${ic('minus')}</button><b>${sh.pax}</b><button class="iconbtn" data-a="pax" data-v="1" aria-label="More passengers"${sh.pax >= cap ? ' disabled' : ''}>${ic('plus')}</button><span class="sub">${per ? 'Priced per person' : `Up to ${cap} people`}</span></div>
+  <label class="lab" for="pbFlight">Flight number (optional)</label><input class="inp" id="pbFlight" type="text" autocomplete="off" maxlength="12" placeholder="For example AA 1024" value="${esc(sh.flight || '')}">
+  <p class="note">${ic('clock', 18)} Free cancellation up to 24 hours before pickup. The driver tracks your flight.</p>
+  <div class="sh-cta"><button class="btn full mint" data-a="confirmRes">Confirm · ${money(total)}</button></div>`;
+}
+function shAlert(){
+  const q = visibleQuotes(), L = q.all.filter(o => o.c !== 'prebook' && !o.free), min = L.length ? Math.min(...L.map(o => o.price)) : 0;
+  const def = CITIES[S.city].cur === 'MX$' ? Math.max(1, Math.floor(min * .95)) : Math.max(1, Math.floor(min - .5));
+  return `${shHead('Price alert', 'Get a nudge when a ride drops under your price.')}
+  <form id="fAlert" class="stackf"><label class="lab" for="alT">Alert me under (${esc(CITIES[S.city].cur)})</label><input class="inp" id="alT" type="number" inputmode="decimal" min="1" step="0.5" value="${def}">
+  <p class="fine">Cheapest right now: ${money(min)}. In this demo a drop arrives within a few seconds.</p>${S.prefs.alerts ? '' : `<p class="note">${ic('info', 18)} Price drop alerts are off in Profile. Setting one turns them back on.</p>`}<button class="btn full" type="submit">Set alert</button></form>`;
+}
+function shAd(){
+  const sh = S.sheet, ad = ADS[sh.id], st = sh.st || 'idle';
+  let cta;
+  if (ad.kind === 'card') cta = st === 'done' ? `<div class="okbox">${ic('check', 20)} Approved (demo). AllHail earns a referral fee from the card issuer.</div>` : `<button class="btn full" data-a="adGo"${st === 'busy' ? ' disabled' : ''}>${st === 'busy' ? 'Submitting…' : 'Apply now (demo)'}</button>`;
+  else if (ad.code) cta = `<div class="code"><span class="sub">Code</span><b>${esc(ad.code)}</b><button class="chip" data-a="copyCode" data-v="${esc(ad.code)}">Copy</button></div>`;
+  else cta = `<button class="btn full" data-a="adGo">${esc(ad.cta)} (demo)</button>`;
+  return `<div class="sh-head"><span class="admark lg" style="--abg:${ad.bg};--aac:${ad.ac}">${adMark(sh.id)}</span><div><h3>${esc(ad.brand)}</h3><p class="sub">Sponsored · sample advertiser</p></div>${closeX()}</div>
+  <div class="adhero" style="--abg:${ad.bg};--afg:${ad.fg}"><b>${esc(ad.head)}</b><span>${esc(ad.body)}</span><small>${esc(ad.fine)}</small></div>${cta}
+  <p class="fine">You see this ${S.prefs.personalAds ? 'because of the rides you take and where you go' : 'as a general ad because personalized ads are off'}. Ads never change ride rankings.</p>`;
+}
+function shWhy(){ return `${shHead('Why you see ads', '')}<ul class="bul"><li>Ads keep AllHail free for riders.</li><li>They match your trip, like the airport you are heading to or the area you are going.</li><li>They never change which ride ranks first. Rankings only use price and time.</li></ul><div class="group">${swP('personalAds', 'Personalized ads')}</div>`; }
+function shMsg(){
+  const R = S.ride; if (!R) return shHead('No active ride', '');
+  if (R.av) return `${shHead('Car controls', 'Robotaxis have no driver. These are demo controls.')}<div class="grid2">${['Unlock doors', 'Honk horn', 'Start ride', 'Adjust climate'].map(x => `<button class="btn ghost" data-a="sendMsg" data-v="${x}">${x}</button>`).join('')}</div>`;
+  return `${shHead(`Message ${R.drv.n.split(' ')[0]}`, 'Quick replies. Demo only.')}<div class="stackb">${["I'm on my way", "I'm at the pickup spot", 'Running 2 minutes late', 'I have bags, please wait'].map(x => `<button class="btn ghost full" data-a="sendMsg" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+}
+function shShare(){ return `${shHead('Share your trip', 'Copy this link and send it to someone.')}<input class="inp" id="shareLink" type="text" readonly value="${esc(S.sheet.link)}" aria-label="Trip link"><div class="sh-cta"><button class="btn full" data-a="copyLink">Copy link</button></div>`; }
+function shSafety(){ return `${shHead('Safety', 'In an emergency, call local emergency services.')}<div class="emer"><span>Emergency number</span><b>${S.ride && S.ride.city === 'london' ? '999' : '911'}</b></div><div class="stackb"><button class="btn ghost full" data-a="share">${ic('share', 18)} Share trip with a contact</button><button class="btn ghost full" data-a="report">${ic('flag', 18)} Report a safety issue</button></div><p class="fine">Demo: no calls or reports are sent.</p>`; }
+function shConfirm(){
+  const sh = S.sheet;
+  const M = {unlink: [`Unlink ${P[sh.pid] ? P[sh.pid].n : 'this app'}?`, 'You will see estimates instead of live prices.', 'Unlink'], reset: ['Reset the demo?', 'This clears linked apps, rides and settings on this device.', 'Reset demo'], signout: ['Sign out?', 'Your linked apps stay linked on this device.', 'Sign out'], cancel: ['Cancel this ride?', 'In the real app a fee can apply after 2 minutes. Not in this demo.', 'Cancel ride'], cancelRes: ['Cancel this reservation?', 'Free cancellation up to 24 hours before pickup.', 'Cancel reservation']}[sh.kind];
+  return `${shHead(M[0], M[1])}<div class="sh-cta"><button class="btn full danger" data-a="yes">${M[2]}</button><button class="btn ghost full" data-a="closeSheet">Keep it</button></div>`;
+}
+function shReceipt(){
+  const h = S.history.find(x => x.id === S.sheet.id); if (!h) return shHead('Ride not found', '');
+  const pr = P[h.pid];
+  return `<div class="sh-head"><span class="mono">${pr.m}</span><div><h3>${esc(h.to)}</h3><p class="sub">${fmtDay(h.t)}, ${fmtTime(h.t)} · ${esc(CITIES[h.city].n)}</p></div>${closeX()}</div>
+  <div class="receipt flat"><div class="rrow"><span>From</span><span>${esc(h.from)}</span></div><div class="rrow"><span>Ride</span><span>${esc(h.prod)}</span></div><div class="rrow"><span>Fare</span><b>${h.price ? money(h.price, h.city) : 'Free'}</b></div>${h.tip ? `<div class="rrow"><span>Tip</span><span>${money(h.tip, h.city)}</span></div>` : ''}<div class="rrow"><span>Paid with</span><span>${h.card ? 'AllHail Card ••4821' : `Card in ${esc(pr.n)}`}</span></div>${h.cb ? `<div class="rrow"><span>Cash back</span><span class="good">+${usd(h.cb)}</span></div>` : ''}${h.saved >= .5 ? `<div class="rrow"><span>Saved vs. priciest ride</span><span class="good">${money(h.saved, h.city)}</span></div>` : ''}${h.rating ? `<div class="rrow"><span>Your rating</span><span>${h.rating} of 5</span></div>` : ''}</div>
+  <div class="sh-cta"><button class="btn full" data-a="rebook" data-v="${h.id}">Book this trip again</button><button class="btn ghost full" data-a="help">Get help with this ride</button></div>`;
+}
+function shResv(){
+  const r = S.reservations.find(x => x.id === S.sheet.id); if (!r) return shHead('Reservation not found', '');
+  const pr = P[r.pid];
+  return `<div class="sh-head"><span class="mono">${pr.m}</span><div><h3>${esc(r.to)}</h3><p class="sub">${fmtDay(r.t)}, ${fmtTime(r.t)} · ${esc(pr.n)}</p></div>${closeX()}</div>
+  <div class="receipt flat"><div class="rrow"><span>Ride</span><span>${esc(r.prod)}</span></div><div class="rrow"><span>Pickup</span><span>${esc(r.from)}</span></div><div class="rrow"><span>Passengers</span><span>${r.pax}</span></div>${r.flight ? `<div class="rrow"><span>Flight</span><span>${esc(r.flight)}</span></div>` : ''}<div class="rrow"><span>Price</span><b>${money(r.price, r.city)}</b></div></div>
+  <div class="sh-cta"><button class="btn ghost full" data-a="cancelResAsk" data-v="${r.id}">Cancel reservation</button></div>`;
+}
+function shCity(){
+  return `${shHead('Choose a city', 'Ride apps differ by city.')}${CITY_GROUPS.map(([g, ks]) => `<h4>${g}</h4><ul class="list">${ks.map(k => { const C = CITIES[k], ps = cityProv(k); return `<li><button class="li" data-a="setCity" data-v="${k}"><span class="icw">${ic('globe', 20)}</span><span class="lt"><span class="t">${esc(C.n)}</span><span class="s">${ps.length} ride apps · ${esc(ps.map(p => P[p].n).join(', '))}</span></span>${k === S.city ? `<span class="r">${ic('check', 20)}</span>` : ''}</button></li>`; }).join('')}</ul>`).join('')}`;
+}
+function shCashout(){ return `${shHead('Cash out', 'Send your cash back to your bank.')}<div class="receipt flat"><div class="rrow"><span>Amount</span><b>${usd(S.wallet.balance)}</b></div><div class="rrow"><span>To</span><span>Checking ••6620</span></div><div class="rrow"><span>Arrives</span><span>1 to 2 business days</span></div></div><div class="sh-cta"><button class="btn full mint" data-a="doCashout">Transfer ${usd(S.wallet.balance)}</button></div><p class="fine">Demo: no money moves.</p>`; }
+function shEditName(){ return `${shHead('Edit profile', '')}<form id="fName" class="stackf"><label class="lab" for="nmIn">Name</label><input class="inp" id="nmIn" type="text" autocomplete="off" maxlength="30" value="${esc(S.user.name)}"><button class="btn full" type="submit">Save</button></form>`; }
+function sessHTML(){
+  const st = S.founder.stats, r = revenue(), impT = Object.values(st.imp).reduce((a, b) => a + b, 0);
+  const rows = Object.keys(SLOTS).map(k => [SLOTS[k].n, st.imp[k] || 0]).filter(x => x[1]);
+  return `<dl class="kv"><div><dt>Ad views</dt><dd>${impT}</dd></div>${rows.map(([n, v]) => `<div class="kvs"><dt>${esc(n)}</dt><dd>${v}</dd></div>`).join('')}<div><dt>Ad taps</dt><dd>${st.clicks}</dd></div><div><dt>Card approvals</dt><dd>${st.approvals}</dd></div><div><dt>Rides on AllHail Card</dt><dd>${st.cardRides} · ${usd(st.cardVolume)}</dd></div><div><dt>Airport bookings</dt><dd>${st.partnerBookings} · ${usd(st.partnerVolume)}</dd></div><div class="tot"><dt>Session revenue</dt><dd>${usd(r.total)}</dd></div></dl>`;
+}
+function projHTML(){
+  const p = project(), mx = Math.max(...p.rows.map(r => r[1]), 1);
+  return `<div class="proj">${p.rows.map(([l, v]) => `<div class="prow"><span>${l}</span><b>${usd0(v)}</b><span class="pbar"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></span></div>`).join('')}<div class="ptot"><span>Per month</span><b>${usd0(p.total)}</b></div><p class="fine">${usd(p.total / Math.max(1, S.founder.proj.mau))} per rider · ${usd(p.total / Math.max(1, p.rides))} per ride · assumes 5 ad views per ride</p></div>`;
+}
+function founderHTML(inSheet){
+  const R = S.founder.rates, J = S.founder.proj;
+  const fld = (g, k, l) => `<label class="fvf" for="fv-${g}-${k}"><span>${l}</span><input class="inp" id="fv-${g}-${k}" data-fv="${g}.${k}" type="number" inputmode="decimal" min="0" step="any" value="${g === 'rates' ? R[k] : J[k]}"></label>`;
+  const head = `<h3>Founder view</h3><p class="sub">Ad slots, this session and a monthly revenue model.</p>`;
+  return `<div class="fvp">${inSheet ? `<div class="sh-head"><div>${head}</div>${closeX()}</div>` : head}
+  <button class="sw" role="switch" aria-checked="${S.founder.outlines}" data-a="outlines"><span>Outline ad slots in the app</span><i></i></button>
+  <h4>This demo session</h4><div id="fvSess">${sessHTML()}</div>
+  <h4>Monthly model</h4><div class="fv-in">${fld('proj', 'mau', 'Monthly riders')}${fld('proj', 'rides', 'Rides per rider')}${fld('proj', 'fare', 'Average fare ($)')}${fld('proj', 'card', 'Pay with AllHail Card (%)')}${fld('proj', 'air', 'Airport pre-book (% of rides)')}${fld('proj', 'airFare', 'Airport fare ($)')}${fld('proj', 'appr', 'Card approvals per 1,000 riders')}${fld('proj', 'ctr', 'Ad tap rate (%)')}</div>
+  <div id="fvOut">${projHTML()}</div>
+  <h4>Rates</h4><div class="fv-in">${fld('rates', 'banner', 'Home banner CPM ($)')}${fld('rates', 'native', 'Results card CPM ($)')}${fld('rates', 'wait', 'Pickup-wait CPM ($)')}${fld('rates', 'ride', 'In-ride CPM ($)')}${fld('rates', 'post', 'Receipt CPM ($)')}${fld('rates', 'deals', 'Deals tab CPM ($)')}${fld('rates', 'cpc', 'Pay per ad tap ($)')}${fld('rates', 'bounty', 'Card referral fee ($)')}${fld('rates', 'inter', 'Card fee you keep (%)')}${fld('rates', 'cashback', 'Cash back to rider (%)')}${fld('rates', 'commission', 'Airport commission (%)')}</div>
+  <p class="fine">Ad prices and tap rates are starting guesses to change. The card fee (about 1.15% after the bank's cut) and the 8% airport commission come from an industry analysis and published partner programs.</p>
+  <button class="btn ghost full" data-a="resetStats">Reset session numbers</button></div>`;
+}
+function sheet(){
+  const sh = S.sheet; if (!sh) return '';
+  const M = {city: shCity, connect: shConnect, opt: shOpt, prebook: shPrebook, alert: shAlert, ad: shAd, whyAds: shWhy, msg: shMsg, share: shShare, safety: shSafety, confirm: shConfirm, receipt: shReceipt, resv: shResv, cashout: shCashout, editName: shEditName, founder: () => founderHTML(true)};
+  const f = M[sh.t]; if (!f) return '';
+  return `<div class="shw"><button class="scrim" data-a="closeSheet" aria-label="Close" tabindex="-1"></button><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${f()}</div></div>`;
+}
+function pill(){ if (!S.founder.on || wide() || ['onboard', 'signin', 'link'].includes(S.screen) || S.sheet) return ''; return `<button class="fpill" data-a="openFounder" aria-label="Open founder view">${ic('chart', 18)}<span id="pillAmt">${usd(revenue().total)}</span></button>`; }
+function renderSide(){
+  const el = $('#side'); if (!el) return;
+  if (!wide()) { if (el.innerHTML) el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="intro"><span class="brand">${logo(28)}<span>AllHail</span></span><p>Clickable demo with sample data. Use the phone like the real app.</p>${S.founder.on ? '' : `<button class="btn ghost full" data-a="founder">Turn on founder view</button>`}</div>${S.founder.on ? founderHTML(false) : ''}`;
+}
+function screen(){
+  switch (S.screen) {
+    case 'onboard': return scrOnboard();
+    case 'signin': return scrSignin();
+    case 'link': return scrLinks(true);
+    case 'links': return scrLinks(false);
+    case 'search': return scrSearch();
+    case 'results': return scrResults();
+    case 'booking': return scrBooking();
+    case 'tracking': return scrTrack();
+    case 'complete': return scrDone();
+    case 'activity': return scrActivity();
+    case 'wallet': return scrWallet();
+    case 'deals': return scrDeals();
+    case 'profile': return scrProfile();
+    case 'coverage': return scrCoverage();
+    default: return scrHome();
+  }
+}
+function render(){
+  const app = $('#app'), b0 = app.querySelector('.body');
+  const keep = b0 && b0.dataset.scr === S.screen ? b0.scrollTop : 0;
+  const sh0 = app.querySelector('.sheet'), keepSh = sh0 && S.sheet ? sh0.scrollTop : 0;
+  app.className = 'app' + (S.founder.on && S.founder.outlines ? ' fv' : '');
+  app.innerHTML = screen() + sheet() + pill();
+  const b1 = app.querySelector('.body'); if (b1 && keep) b1.scrollTop = keep;
+  const sh1 = app.querySelector('.sheet'); if (sh1 && keepSh) sh1.scrollTop = keepSh;
+  drawMaps(); renderSide();
+  if (S.screen === 'search' && !S.sheet) { const q = $('#q'); if (q) { try { q.focus({preventScroll: true}); const n = q.value.length; q.setSelectionRange(n, n); } catch (e) {} } }
+  if (S.screen === 'onboard') { const sl = $('#slides'); if (sl) sl.scrollLeft = S.slide * sl.clientWidth; }
+}
+
+/* ---------- navigation ---------- */
+const TABS = ['home', 'activity', 'wallet', 'deals', 'profile'];
+function enter(scr, from){
+  clearTimers();
+  if (scr !== 'tracking') stopTracker();
+  if (scr === 'home') { S.adSeq++; imp('home_banner'); }
+  if (scr === 'results') {
+    if (from !== 'results') { S.quoteSlot = Math.floor(Date.now() / 6e5); S.quoteRev = 0; S.quotedAt = Date.now(); S.drops = {}; S.dropped = null; S.alert = null; if (['search', 'home', 'activity', 'boot'].includes(from)) S.sort = S.prefs.sort; }
+    imp('results_native'); resT = setInterval(updAgo, 1000);
+  }
+  if (scr === 'deals') imp('deals_feed', 7);
+  if (scr === 'booking') runBooking();
+  if (scr === 'tracking') { if (from !== 'tracking' && from !== 'boot') imp(S.ride && S.ride.stage === 'ontrip' ? 'in_ride' : 'wait_screen'); startTracker(); }
+  if (scr === 'complete' && from !== 'boot') imp('post_ride');
+}
+function go(scr, push = true){
+  const from = S.screen;
+  if (scr === 'results') S.stack = S.stack.filter(x => x !== 'results' && x !== 'search');
+  if (push && from !== scr && !TABS.includes(scr)) S.stack.push(from);
+  if (TABS.includes(scr)) { S.tab = scr; S.stack = []; }
+  S.screen = scr; S.sheet = null;
+  enter(scr, from); render(); save();
+}
+function back(){
+  const from = S.screen, prev = S.stack.pop() || (S.signedIn ? S.tab || 'home' : 'onboard');
+  S.screen = prev; S.sheet = null;
+  enter(prev, from); render(); save();
+}
+function toResults(){ S.stack = S.stack.filter(x => !['results', 'booking', 'tracking'].includes(x)); S.screen = 'results'; S.sheet = null; enter('results', 'booking'); render(); save(); }
+function slideTo(i){ const el = $('#slides'); S.slide = clamp(i, 0, 2); if (el) el.scrollTo({left: S.slide * el.clientWidth, behavior: reduce() ? 'auto' : 'smooth'}); updDots(); }
+function updDots(){ document.querySelectorAll('.dots button').forEach((b, i) => { if (i === S.slide) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); const n = $('#nextBtn'); if (n) n.textContent = S.slide < 2 ? 'Next' : 'Get started'; }
+function openConnect(pid, then){ S.sheet = {t: 'connect', pid, st: 'idle', then: then || null}; render(); }
+function finishSignin(email, name){ S.signedIn = true; S.user = {email, name}; S.stack = []; go('link', false); toast(`Signed in as ${name}`); }
+function doSignin(){
+  const em = ($('#siEmail').value || '').trim(), pw = $('#siPass').value || '', err = $('#siErr');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = 'Enter a valid email address.'; $('#siEmail').focus(); return; }
+  if (pw.length < 6) { err.textContent = 'Your password needs at least 6 characters.'; $('#siPass').focus(); return; }
+  const nm = em.split('@')[0].replace(/[._\-+]+/g, ' ').replace(/\d+/g, '').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24);
+  finishSignin(em, nm || 'Rider');
+}
+function createRide(o, q){
+  const r = rng(o.key + ':' + Date.now()), A = q.A, B = q.B, av = o.c === 'robotaxi';
+  const D = {x: A.x + (r() < .5 ? -1 : 1) * (5 + r() * 7), y: A.y + (r() < .5 ? -1 : 1) * (4 + r() * 6)};
+  const L = 'ABCDEFGHJKLMNPRSTUVWXYZ', plate = () => `${1 + Math.floor(r() * 9)}${L[Math.floor(r() * L.length)]}${L[Math.floor(r() * L.length)]}${L[Math.floor(r() * L.length)]}${Math.floor(100 + r() * 899)}`;
+  const car = o.c === 'taxi' && S.city === 'london' ? 'LEVC TX black cab' : pick(CARS[o.c] || CARS.standard, r);
+  const veh = av ? {car: o.pid === 'tesla' ? (o.p.id === 'cyber' ? 'Tesla Cybercab' : 'Tesla Model Y') : o.pid === 'zoox' ? 'Zoox robotaxi' : 'Jaguar I-PACE', id: 'Car ' + Math.floor(1000 + r() * 8999), plate: plate()} : null;
+  S.ride = {key: o.key, pid: o.pid, prodN: o.p.n, c: o.c, price: o.price, city: S.city, d: o.d, dur: o.dur, eta: o.eta,
+    from: {n: A.n, x: A.x, y: A.y}, to: {n: B.n, x: B.x, y: B.y, id: B.id, air: !!B.air}, D, av,
+    drv: av ? null : {n: pick(NAMES, r), rating: (4.82 + r() * .17).toFixed(2), trips: 300 + Math.floor(r() * 6000), car, color: pick(COLORS, r), plate: plate()},
+    veh, pay: o.free ? 'app' : S.pay, stage: 'booking', step: 0, prog: 0, wait: 0, saved: savingsOf(o, q.all), rate: 0, tip: 0};
+}
+function runBooking(){ const tick = () => { const R = S.ride; if (S.screen !== 'booking' || !R) return; R.step++; if (R.step >= 4) { R.stage = 'arriving'; R.prog = 0; go('tracking', false); return; } render(); later(tick, 800); }; later(tick, 800); }
+function startTracker(){
+  stopTracker();
+  const R = S.ride; if (!R) return;
+  R.legA = R.legA || clamp(R.eta * 1.3, 5, 12); R.legB = R.legB || clamp(R.dur * .45, 8, 15);
+  let last = performance.now();
+  trk = setInterval(() => {
+    const X = S.ride; if (!X || S.screen !== 'tracking') { stopTracker(); return; }
+    const t = performance.now(), dt = Math.min(.5, (t - last) / 1000); last = t;
+    if (X.stage === 'arriving') { X.prog += dt / X.legA; if (X.prog >= 1) { setStage('arrived'); return; } }
+    else if (X.stage === 'arrived') { X.wait = (X.wait || 0) + dt; if (X.wait >= 3) { setStage('ontrip'); return; } }
+    else if (X.stage === 'ontrip') { X.prog += dt / X.legB; if (X.prog >= 1) { setStage('done'); return; } }
+    updTrack();
+  }, 100);
+}
+function setStage(s){
+  const R = S.ride; if (!R) return;
+  R.stage = s; R.prog = s === 'arrived' ? 1 : 0; R.wait = 0;
+  if (s === 'done') { stopTracker(); go('complete', false); return; }
+  if (s === 'ontrip') imp('in_ride');
+  if (s === 'arrived') toast(R.av ? `Your ${P[R.pid].n} is here` : `${R.drv.n.split(' ')[0]} has arrived`);
+  render(); save();
+  const b = $('#app .body'); if (b && b.scrollTop) b.scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'});
+}
+function updTrack(){
+  const R = S.ride; if (!R) return;
+  const p = along(legPts(R), R.prog), car = document.getElementById('car');
+  if (car) car.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.ang.toFixed(1)})`);
+  const s = stageText(R), a = $('#trkT'), b = $('#trkS'), c = $('#trkBar');
+  if (a && a.textContent !== s.t) a.textContent = s.t;
+  if (b && b.textContent !== s.s) b.textContent = s.s;
+  if (c) c.style.width = s.pct.toFixed(1) + '%';
+}
+function fireAlert(){
+  if (S.screen !== 'results' || !S.alert) return;
+  const q = visibleQuotes(), L = q.all.filter(o => o.c !== 'prebook' && !o.free).sort((a, b) => a.price - b.price);
+  if (!L.length) return;
+  const o = L[0], tgt = S.alert.target, mx = CITIES[S.city].cur === 'MX$';
+  let np = o.price;
+  if (o.price >= tgt) { np = Math.max(1, mx ? Math.round(tgt - 5) : Math.round((tgt - .4) * 100) / 100); S.drops[o.key] = (S.drops[o.key] || 1) * np / o.price; }
+  S.dropped = o.key; S.alert = null;
+  if (S.sheet) render(); else { const el = $('#resList'); if (el) el.innerHTML = resList(visibleQuotes()); }
+  toast(`Price drop: ${o.p.n} is now ${money(np)}`); save();
+}
+const keepFlight = () => { const f = $('#pbFlight'); if (f && S.sheet) S.sheet.flight = f.value; };
+
+/* ---------- actions ---------- */
+const ACT = {
+  next: () => { if (S.slide < 2) slideTo(S.slide + 1); else go('signin'); },
+  dot: v => slideTo(+v),
+  skip: () => go('signin'),
+  togglePw: (v, el) => { const p = $('#siPass'); if (!p) return; const show = p.type === 'password'; p.type = show ? 'text' : 'password'; el.textContent = show ? 'Hide' : 'Show'; },
+  demoSignin: () => finishSignin('alex@example.com', 'Alex Rivera'),
+  connect: v => openConnect(v),
+  doConnect: v => {
+    const sh = S.sheet; if (!sh || sh.st !== 'idle') return;
+    sh.st = 'busy'; render();
+    later(() => {
+      S.linked[v] = true; if (S.sheet && S.sheet.t === 'connect') { S.sheet.st = 'done'; render(); }
+      later(() => { const then = S.sheet && S.sheet.t === 'connect' ? S.sheet.then : null; S.sheet = then; if (S.sheet && S.sheet.t === 'opt') imp('detail_card'); render(); save(); toast(`${P[v].n} linked. Live prices are on.`); }, 650);
+    }, 1100);
+  },
+  unlinkAsk: v => { S.sheet = {t: 'confirm', kind: 'unlink', pid: v}; render(); },
+  linkAll: () => { cityProv().forEach(p => { S.linked[p] = true; }); render(); save(); toast('Every ride app in this city is linked (demo).'); },
+  linkDone: () => go('home'),
+  links: () => go('links'),
+  tab: v => go(v),
+  back: () => back(),
+  city: () => { S.sheet = {t: 'city'}; render(); },
+  setCity: v => {
+    S.city = v; S.covCity = v; S.pickup = 'here'; S.dest = null; S.filter = 'all'; S.sheet = null;
+    if (['results', 'search'].includes(S.screen)) { S.stack = []; S.screen = 'home'; S.tab = 'home'; enter('home', 'city'); }
+    render(); save(); toast(`City set to ${CITIES[v].n}`);
+  },
+  openSearch: v => { S.query = ''; S.smode = v === 'from' ? 'from' : 'to'; go('search'); },
+  fromMode: () => { S.smode = S.smode === 'from' ? 'to' : 'from'; S.query = ''; render(); },
+  pickPlace: v => {
+    if (S.smode === 'from') { S.pickup = v; S.smode = 'to'; S.query = ''; if (S.dest === v) S.dest = null; render(); save(); toast(`Pickup set to ${place(v).n}`); }
+    else { S.dest = v; S.query = ''; go('results'); }
+  },
+  quick: v => { if (v === S.pickup) { toast('That is already your pickup spot.'); return; } S.dest = v; go('results'); },
+  sort: v => { S.sort = v; render(); save(); },
+  filter: v => { S.filter = v; render(); save(); },
+  refresh: () => { S.quoteRev++; S.quotedAt = Date.now(); S.drops = {}; S.dropped = null; render(); toast('Prices refreshed'); },
+  alert: () => { S.sheet = {t: 'alert'}; render(); const i = $('#alT'); if (i) i.select(); },
+  opt: v => { S.sheet = {t: 'opt', key: v}; const o = visibleQuotes().all.find(x => x.key === v); if (o && !o.free) imp('detail_card'); render(); },
+  pay: v => { S.pay = v; render(); save(); },
+  openApp: v => toast(`Opens ${P[v].n} with your pickup and drop-off filled in (demo).`),
+  book: () => {
+    const sh = S.sheet; if (!sh) return;
+    const q = visibleQuotes(), o = q.all.find(x => x.key === sh.key);
+    if (!o) { S.sheet = null; render(); toast('Prices changed. Pick a ride again.'); return; }
+    if (o.pr.how !== 'partner' && !S.linked[o.pid]) { openConnect(o.pid, {t: 'opt', key: o.key}); return; }
+    if (o.c === 'prebook') { S.sheet = {t: 'prebook', key: o.key, pax: 1, when: 30, flight: ''}; render(); return; }
+    createRide(o, q); go('booking');
+  },
+  pbWhen: v => { keepFlight(); S.sheet.when = +v; render(); },
+  pax: v => { keepFlight(); S.sheet.pax = clamp(S.sheet.pax + (+v), 1, 6); render(); },
+  confirmRes: () => {
+    keepFlight();
+    const sh = S.sheet, q = visibleQuotes(), o = q.all.find(x => x.key === sh.key); if (!o) return;
+    const total = o.p.id === 'shuttle' ? o.price * sh.pax : o.price, cur = CITIES[S.city].cur;
+    S.reservations.unshift({id: 'r' + Date.now(), t: Date.now() + sh.when * 6e4, city: S.city, from: q.A.n, to: q.B.n, pid: o.pid, prod: o.p.n, price: total, pax: sh.pax, flight: (sh.flight || '').trim().slice(0, 12)});
+    const st = S.founder.stats; st.partnerBookings++; st.partnerVolume += total * FX[cur];
+    S.dest = null; go('activity'); toast(`Reserved with ${o.pr.n}. Details are in Activity.`);
+  },
+  cancelBooking: () => { S.ride = null; toResults(); toast('Booking canceled'); },
+  msg: () => { S.sheet = {t: 'msg'}; render(); },
+  sendMsg: v => { const R = S.ride; S.sheet = null; if (R && R.av && v === 'Start ride' && R.stage === 'arrived') { setStage('ontrip'); toast('Ride started'); return; } render(); toast(R && R.av ? `${v}: done (demo)` : `Sent: "${v}"`); },
+  share: () => {
+    const link = 'https://allhail.example/trip/' + (S.ride ? S.ride.key.replace(':', '-') : 'demo') + '-' + (Date.now() % 9973);
+    try { navigator.clipboard.writeText(link).then(() => toast('Trip link copied'), () => { S.sheet = {t: 'share', link}; render(); }); } catch (e) { S.sheet = {t: 'share', link}; render(); }
+  },
+  copyLink: () => {
+    const v = S.sheet && S.sheet.link;
+    try { navigator.clipboard.writeText(v).then(() => { S.sheet = null; render(); toast('Trip link copied'); }, () => { const i = $('#shareLink'); if (i) { i.focus(); i.select(); } toast('Select the link and copy it'); }); } catch (e) { toast('Select the link and copy it'); }
+  },
+  safety: () => { S.sheet = {t: 'safety'}; render(); },
+  report: () => { S.sheet = null; render(); toast('Safety report started (demo)'); },
+  help: () => toast("Opens the ride app's support for this trip (demo)."),
+  cancelRide: () => { S.sheet = {t: 'confirm', kind: 'cancel'}; render(); },
+  skipAhead: () => { const R = S.ride; if (!R) return; setStage(R.stage === 'arriving' ? 'arrived' : R.stage === 'arrived' ? 'ontrip' : 'done'); },
+  rate: v => { if (S.ride) { S.ride.rate = +v; render(); save(); } },
+  tip: v => { if (S.ride) { S.ride.tip = +v; render(); save(); } },
+  done: () => {
+    const R = S.ride; if (!R) { go('home'); return; }
+    const cur = CITIES[R.city].cur, cb = R.pay === 'card' ? R.price * S.founder.rates.cashback / 100 * FX[cur] : 0;
+    S.history.unshift({id: 'h' + Date.now(), t: Date.now(), city: R.city, from: R.from.n, to: R.to.n, pid: R.pid, prod: R.prodN, price: R.price, saved: R.saved, cb, d: R.d, dur: R.dur, rating: R.rate, tip: R.tip, card: R.pay === 'card'});
+    S.history = S.history.slice(0, 40);
+    if (R.pay === 'card') { S.wallet.balance += cb; const st = S.founder.stats; st.cardRides++; st.cardVolume += R.price * FX[cur]; }
+    S.ride = null; S.dest = null; stopTracker(); go('home');
+    toast(cb ? `Ride saved. ${usd(cb)} cash back added.` : 'Ride saved to Activity.');
+  },
+  receipt: v => { S.sheet = {t: 'receipt', id: v}; render(); },
+  rebook: v => {
+    const h = S.history.find(x => x.id === v); if (!h) return;
+    S.city = h.city; const C = CITIES[S.city], d = C.places.find(p => p.n === h.to), f = C.places.find(p => p.n === h.from);
+    if (!d) { S.sheet = null; render(); toast('Pick the destination again'); return; }
+    S.pickup = f && f.id !== d.id ? f.id : 'here'; S.dest = d.id; go('results');
+  },
+  resv: v => { S.sheet = {t: 'resv', id: v}; render(); },
+  cancelResAsk: v => { S.sheet = {t: 'confirm', kind: 'cancelRes', id: v}; render(); },
+  yes: () => {
+    const sh = S.sheet; if (!sh) return;
+    if (sh.kind === 'unlink') { delete S.linked[sh.pid]; S.sheet = null; render(); save(); toast(`${P[sh.pid].n} unlinked`); }
+    else if (sh.kind === 'reset') { try { localStorage.removeItem(KEY); } catch (e) {} clearTimers(); stopTracker(); S = fresh(); enter('onboard', 'reset'); render(); toast('Demo reset'); }
+    else if (sh.kind === 'signout') { S.signedIn = false; S.ride = null; S.stack = []; S.tab = 'home'; go('signin', false); toast('Signed out'); }
+    else if (sh.kind === 'cancel') { stopTracker(); S.ride = null; toResults(); toast('Ride canceled. No fee in this demo.'); }
+    else if (sh.kind === 'cancelRes') { S.reservations = S.reservations.filter(r => r.id !== sh.id); S.sheet = null; render(); save(); toast('Reservation canceled'); }
+  },
+  cardShow: () => { S.wallet.show = !S.wallet.show; render(); save(); },
+  freeze: () => { S.wallet.frozen = !S.wallet.frozen; render(); save(); toast(S.wallet.frozen ? 'Card frozen. New charges will be declined.' : 'Card unfrozen'); },
+  addCard: v => { S.wallet.added[v] = true; render(); save(); toast(`AllHail Card added to ${P[v].n} (demo)`); },
+  cashout: () => { S.sheet = {t: 'cashout'}; render(); },
+  doCashout: () => { const a = S.wallet.balance; S.wallet.balance = 0; S.sheet = null; render(); save(); toast(`Transfer of ${usd(a)} started (demo)`); },
+  ad: v => { S.founder.stats.clicks++; S.sheet = {t: 'ad', id: v}; render(); save(); },
+  adGo: () => {
+    const sh = S.sheet; if (!sh) return; const ad = ADS[sh.id];
+    if (ad.kind !== 'card') { S.sheet = null; render(); toast(`Would open ${ad.brand} (demo)`); return; }
+    sh.st = 'busy'; render();
+    later(() => { if (!S.sheet || S.sheet.id !== sh.id) return; S.sheet.st = 'done'; const st = S.founder.stats; if (!st.approved[sh.id]) { st.approved[sh.id] = 1; st.approvals++; } render(); save(); }, 1200);
+  },
+  copyCode: v => { try { navigator.clipboard.writeText(v).then(() => toast(`Copied ${v}`), () => toast(`Your code: ${v}`)); } catch (e) { toast(`Your code: ${v}`); } },
+  whyAds: () => { S.sheet = {t: 'whyAds'}; render(); },
+  editName: () => { S.sheet = {t: 'editName'}; render(); },
+  pref: v => { S.prefs[v] = !S.prefs[v]; render(); save(); },
+  defSort: v => { S.prefs.sort = v; S.sort = v; render(); save(); },
+  founder: () => { S.founder.on = !S.founder.on; render(); save(); toast(S.founder.on ? 'Founder view on' : 'Founder view off'); },
+  outlines: () => { S.founder.outlines = !S.founder.outlines; render(); save(); },
+  openFounder: () => { if (wide()) { const s = $('#side'); if (s) s.scrollTo({top: 0}); toast('The revenue model is in the panel on the right'); return; } S.sheet = {t: 'founder'}; render(); },
+  resetStats: () => { S.founder.stats = freshStats(); render(); save(); toast('Session numbers reset'); },
+  coverage: () => { S.covCity = S.city; go('coverage'); },
+  covCity: v => { S.covCity = v; render(); },
+  restart: () => { S.slide = 0; S.stack = []; go('onboard', false); },
+  resetAsk: () => { S.sheet = {t: 'confirm', kind: 'reset'}; render(); },
+  signoutAsk: () => { S.sheet = {t: 'confirm', kind: 'signout'}; render(); },
+  closeSheet: () => { if (S.sheet && S.sheet.t === 'connect' && S.sheet.st === 'busy') return; S.sheet = null; render(); }
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.a]; if (!fn) return;
+  e.preventDefault(); fn(el.dataset.v, el, e);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const id = e.target.id;
+  if (id === 'fSignin') doSignin();
+  else if (id === 'fAlert') {
+    const v = parseFloat(($('#alT') || {}).value);
+    if (!(v > 0)) { toast('Enter a price above zero'); return; }
+    S.alert = {target: v}; S.prefs.alerts = true; S.sheet = null; render(); save();
+    toast(`Alert set: under ${money(v)}`); clearTimeout(alertT); alertT = setTimeout(fireAlert, 5000);
+  } else if (id === 'fName') {
+    const v = (($('#nmIn') || {}).value || '').trim().slice(0, 30);
+    if (!v) { toast('Enter a name'); return; }
+    S.user.name = v; S.sheet = null; render(); save(); toast('Profile updated');
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.query = t.value; const el = $('#sList'); if (el) el.innerHTML = searchList(); return; }
+  if (t.id === 'bal') { S.prefs.balance = (+t.value) / 100; const el = $('#resList'); if (el) el.innerHTML = resList(visibleQuotes()); save(); return; }
+  if (t.id === 'siEmail' || t.id === 'siPass') { const err = $('#siErr'); if (err) err.textContent = ''; return; }
+  const fv = t.dataset && t.dataset.fv;
+  if (fv) {
+    const [g, k] = fv.split('.'), v = parseFloat(t.value);
+    if (!Number.isFinite(v) || v < 0) return;
+    S.founder[g][k] = v;
+    const o = $('#fvOut'); if (o) o.innerHTML = projHTML();
+    const s = $('#fvSess'); if (s) s.innerHTML = sessHTML();
+    const p = $('#pillAmt'); if (p) p.textContent = usd(revenue().total);
+    save();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.sheet) { ACT.closeSheet(); return; }
+  if (e.key === 'Enter' && e.target && e.target.id === 'q') { e.preventDefault(); const b = $('#sList [data-a="pickPlace"]'); if (b) b.click(); return; }
+  if (S.screen === 'onboard' && !S.sheet) { if (e.key === 'ArrowRight') slideTo(S.slide + 1); if (e.key === 'ArrowLeft') slideTo(S.slide - 1); }
+});
+let slideT = 0;
+document.addEventListener('scroll', e => {
+  if (!e.target || e.target.id !== 'slides') return;
+  clearTimeout(slideT);
+  slideT = setTimeout(() => { const el = e.target; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== S.slide) { S.slide = clamp(i, 0, 2); updDots(); } }, 60);
+}, true);
+let wasWide = wide();
+window.addEventListener('resize', () => { const w = wide(); if (w !== wasWide) { wasWide = w; render(); } });
+const ro = new ResizeObserver(() => drawMaps());
+ro.observe($('#phone'));
+function tickClock(){ const el = $('#sbt'); if (el) el.textContent = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}).replace(/\s?[AP]M$/i, ''); }
+tickClock(); setInterval(tickClock, 30000);
+
+/* ---------- boot ---------- */
+function start(data){
+  const d = data && data.v === 1 ? data : load();
+  if (d) adopt(d);
+  if (!S.signedIn && !['onboard', 'signin'].includes(S.screen)) S.screen = 'onboard';
+  if (['booking', 'tracking', 'complete'].includes(S.screen) && !S.ride) S.screen = 'home';
+  if (S.screen === 'results' && !S.dest) S.screen = 'home';
+  enter(S.screen, 'boot'); render();
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => JSON.parse(JSON.stringify(S)));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+}
+</script>
+</body>
+</html>
