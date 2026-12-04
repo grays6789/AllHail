@@ -7,3 +7,4 @@ The whole demo is one file, `index.html`, with no build step. Open it in a brows
 All prices, rides, cards and advertisers are sample data. Nothing connects to a real ride service.
 
 Live demo: https://grays6789.github.io/AllHail/
+Quick Compare (open each ride app with your trip filled in): https://grays6789.github.io/AllHail/quick/
